@@ -608,8 +608,8 @@ if(PAGE==='product'){
         const newBalance = Math.round((balance - total) * 100) / 100;
         await setUserBalance(S.user.email, newBalance);
         await sbInsert('transactions', {
-          email: S.user.email, type: 'Purchase', description: fresh.name,
-          method: 'Wallet', amount: -total, status: 'Completed'
+          email: S.user.email, type: 'Purchase', description: 'Purchase of ' + n + ' x ' + fresh.name,
+          method: 'balance', amount: -total, status: 'Completed'
         });
         const oid = ins && ins[0] ? ins[0].id : null;
         if(oid != null) location.href = 'order.html?id=' + oid;
@@ -1109,16 +1109,52 @@ if(PAGE==='transactions'){
       const dep=S.transactions.filter(t=>t.type==='Deposit').reduce((a,t)=>a+t.amount,0);
       const pur=S.transactions.filter(t=>t.type==='Purchase').reduce((a,t)=>a+Math.abs(t.amount),0);
       const ref=S.transactions.filter(t=>t.type==='Refund').reduce((a,t)=>a+t.amount,0);
-      document.getElementById('tx-stats').innerHTML=[['Deposited',fmt(dep)],['Purchased',fmt(pur)],['Refunded',fmt(ref)]].map(x=>`<div class="stat-card"><div class="num">${x[1]}</div><div class="lbl">${x[0]}</div></div>`).join('');
-      function draw(){
-        const ty=document.getElementById('tx-type').value;
-        const list=S.transactions.filter(t=>!ty||t.type===ty);
-        document.getElementById('tx-rows').innerHTML=list.map(t=>`<tr><td>${t.id}</td><td>${t.type}</td><td>${t.desc}</td><td>${t.method}</td><td style="color:${t.amount<0?'var(--red)':'#059669'}"><b>${t.amount<0?'−':'+'}${fmt(Math.abs(t.amount))}</b></td><td>${t.status}</td><td>${todayStr(new Date(t.date))}</td><td>${t.bal==null?'—':fmt(t.bal)}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">No transactions.</td></tr>';
+      document.getElementById('tx-dep').textContent=fmt(dep);
+      document.getElementById('tx-pur').textContent=fmt(pur);
+      document.getElementById('tx-ref').textContent=fmt(ref);
+      const PER=30;
+      let page=1, applied={ty:'',from:'',to:''};
+      const chkSvg='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8.2 12.4 2.6 2.6 5-5.6"/></svg>';
+      const pill=t=>{ const cls=t.status==='Completed'?'green':(t.status==='Pending')?'amber':(t.status==='Failed')?'red':'grey'; return `<span class="badge ${cls}">${t.status==='Completed'?chkSvg:''}${t.status}</span>`; };
+      const dtStr=iso=>{ const d=new Date(iso); return todayStr(d) + ', ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}); };
+      function filtered(){
+        return S.transactions.filter(t=>{
+          if(applied.ty && t.type!==applied.ty) return false;
+          const day=(t.date||'').slice(0,10);
+          if(applied.from && day<applied.from) return false;
+          if(applied.to && day>applied.to) return false;
+          return true;
+        });
       }
-      document.getElementById('tx-type').addEventListener('input',draw); draw();
+      function draw(){
+        const list=filtered();
+        const pages=Math.max(1,Math.ceil(list.length/PER));
+        if(page>pages) page=pages;
+        const rows=list.slice((page-1)*PER, page*PER);
+        document.getElementById('tx-rows').innerHTML=rows.map(t=>{
+          const credit=t.amount>=0;
+          return `<tr><td class="tx-id">${t.id}</td><td>${t.type}</td><td class="tx-desc" title="${String(t.desc||'').replace(/"/g,'&quot;')}">${t.desc||'—'}</td><td class="tx-method">${t.method||'—'}</td><td class="tx-amount ${credit?'credit':''}">${credit?'+':'−'}${fmt(Math.abs(t.amount))}</td><td>${pill(t)}</td><td class="tx-date">${dtStr(t.date)}</td></tr>`;
+        }).join('');
+        const empty=list.length===0;
+        document.getElementById('tx-empty').style.display=empty?'block':'none';
+        document.querySelector('.ord-table-wrap').style.display=empty?'none':'';
+        document.getElementById('tx-pager').style.display=empty?'none':'flex';
+        document.getElementById('tx-page-info').textContent='Page '+page+' of '+pages+' · '+list.length+' record(s)';
+        const nums=new Set([1,pages,page-1,page,page+1]); const arr=[...nums].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b);
+        let btns=''; let prev=0;
+        if(page>1) btns+='<button class="pg-btn pg-nav" data-pg="'+(page-1)+'">Previous page</button>';
+        arr.forEach(n=>{ if(prev&&n-prev>1) btns+='<span class="pg-dots">…</span>'; btns+=`<button class="pg-btn ${n===page?'active':''}" data-pg="${n}">${n}</button>`; prev=n; });
+        if(page<pages) btns+='<button class="pg-btn pg-nav" data-pg="'+(page+1)+'">Next page</button>';
+        document.getElementById('tx-pager-btns').innerHTML=btns;
+        document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ page=+b.dataset.pg; draw(); });
+      }
+      document.getElementById('tx-filter').onclick=()=>{ applied={ ty:document.getElementById('tx-type').value, from:document.getElementById('tx-from').value, to:document.getElementById('tx-to').value }; page=1; draw(); };
+      document.getElementById('tx-reset').onclick=()=>{ document.getElementById('tx-type').value=''; document.getElementById('tx-from').value=''; document.getElementById('tx-to').value=''; applied={ty:'',from:'',to:''}; page=1; draw(); };
+      draw();
       document.getElementById('tx-export').onclick=()=>{
-        const csv='#,TYPE,DESCRIPTION,METHOD,AMOUNT,STATUS,DATE\n'+S.transactions.map(t=>[t.id,t.type,'"'+String(t.desc||'').replace(/"/g,'""')+'"',t.method,Number(t.amount).toFixed(2),t.status,todayStr(new Date(t.date))].join(',')).join('\n');
-        download('transactions.csv', csv, 'text/csv'); toast('transactions.csv downloaded');
+        const csv='#,TYPE,DESCRIPTION,METHOD,AMOUNT,STATUS,DATE\n'+S.transactions.map(t=>[t.id,t.type,'"'+String(t.desc||'').replace(/"/g,'""')+'"',t.method||'',Number(t.amount).toFixed(2),t.status,dtStr(t.date)].join(',')).join('\n');
+        const d=new Date(); const fn='transactions-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.csv';
+        download(fn, csv, 'text/csv'); toast(fn+' downloaded');
       };
       hideLoading();
     })();
