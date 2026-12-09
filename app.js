@@ -1025,6 +1025,8 @@ if(PAGE==='icloud'){
          iCloud product when the store has one, else the demo default. */
       const p = PRODS.find(x=>x.cat==='icloud-facebook-20-min-otp-warranty') || { id:null, name:'iCloud Email OTP', cat:'icloud-facebook-20-min-otp-warranty', price:3.81, stock:0 };
       document.getElementById('ic-price').textContent = fmt(p.price);
+      const stockEl = document.getElementById('ic-stock');
+      if(p.stock>0){ stockEl.textContent='In stock'; stockEl.className='ic-instock'; } else { stockEl.textContent='Out of stock'; stockEl.className='ic-outstock'; }
       document.getElementById('ic-buy').onclick=()=>{
         if(S.balance < p.price){ toast('Insufficient balance — add funds first'); return; }
         S.balance=Math.round((S.balance-p.price)*100)/100;
@@ -1033,35 +1035,64 @@ if(PAGE==='icloud'){
         S.icloud.unshift(entry);
         save(); renderChrome('icloud.html'); draw(); toast('iCloud address purchased (demo)');
       };
+      const dtStr = iso => { const d=new Date(iso); return todayStr(d) + ', ' + d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
       function draw(){
         const sel = new URLSearchParams(location.search).get('id');
-        document.getElementById('ic-list').innerHTML = S.icloud.map(a=>`<div class="feed-item"><span>☁️ <a href="icloud.html?id=${a.id}">${a.address}</a><br><span class="muted small">Purchased ${todayStr(new Date(a.bought))} · ${a.emails} email(s)</span></span><span class="badge ${a.status==='Open'?'green':'grey'}">${a.status}</span><span>Code: <b>${a.code}</b></span></div>`).join('') || '<p class="muted">No addresses yet.</p>';
-        const a = S.icloud.find(x=>x.id===Number(sel)) || S.icloud[0];
-        if(a){
-          const open = a.status==='Open';
-          document.getElementById('ic-detail').innerHTML = `
-            <div class="green-head">iCloud code — ${a.address}</div>
-            ${open?'<div class="alert green">Address is within its 20-minute window — Refresh inbox and Copy All are active.</div>':'<div class="alert red">This address is closed — its email inbox is read-only.</div>'}
-            <div class="card" style="background:#f8fafc;text-align:center"><div class="muted">Code</div><div style="font-size:2rem;font-weight:800">${a.code}</div>
-            <button class="btn" id="ic-copycode">Copy code</button> <button class="btn light" style="border:1px solid var(--border)" id="ic-copyaddr">Copy address</button></div>
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0">
-              <button class="btn" id="ic-refresh" ${open?'':'disabled'}>🔄 Refresh inbox</button>
-              <button class="btn light" style="border:1px solid var(--border)" id="ic-copyall" ${open?'':'disabled'}>Copy All</button>
-            </div>
-            <h4>📥 Inbox (${a.emails})</h4>
-            <div class="feed-item"><span><b>Facebook</b> — “${a.code} is your Facebook confirmation code”<br><span class="muted small">${todayStr(new Date(a.bought))} · Unread</span></span>
-            <button class="btn" id="ic-viewmail">View full email</button></div>
-            <div id="ic-mailbox" style="display:none;margin-top:.7rem">
-              <div style="display:flex;gap:.5rem;margin-bottom:.4rem"><button class="btn light" style="border:1px solid var(--border)" id="ic-hidemail">Hide email</button></div>
-              <iframe class="emailframe" srcdoc="&lt;div style='font-family:Arial;padding:24px'&gt;&lt;h2 style='color:#1877f2'&gt;Facebook&lt;/h2&gt;&lt;p&gt;Hi, your confirmation code is:&lt;/p&gt;&lt;div style='font-size:32px;font-weight:bold'&gt;${a.code}&lt;/div&gt;&lt;p&gt;Enter this code to confirm your account.&lt;/p&gt;&lt;button style='background:#1877f2;color:#fff;border:none;padding:10px 18px;border-radius:6px'&gt;Confirm your account&lt;/button&gt;&lt;p style='color:#888;font-size:12px'&gt;If you didn't request this, you can unsubscribe from these emails.&lt;/p&gt;&lt;/div&gt;"></iframe>
-            </div>`;
-          document.getElementById('ic-copycode').onclick=()=>copyText(a.code,'Code copied');
-          document.getElementById('ic-copyaddr').onclick=()=>copyText(a.address,'Address copied');
-          const rf=document.getElementById('ic-refresh'); if(rf) rf.onclick=()=>toast('Inbox refreshed — no new mail (demo)');
-          const ca=document.getElementById('ic-copyall'); if(ca) ca.onclick=()=>copyText(a.address+' — Code: '+a.code,'Copied all');
-          document.getElementById('ic-viewmail').onclick=()=>{ document.getElementById('ic-mailbox').style.display='block'; };
-          document.getElementById('ic-hidemail').onclick=()=>{ document.getElementById('ic-mailbox').style.display='none'; };
+        const a = sel ? S.icloud.find(x=>x.id===Number(sel)) : null;
+        const listView = document.getElementById('ic-list-view');
+        const detailView = document.getElementById('ic-detail-view');
+        if(!a){
+          listView.style.display='block'; detailView.style.display='none';
+          document.getElementById('ic-list').innerHTML = S.icloud.map(x=>`<a class="ic-row" href="icloud.html?id=${x.id}"><span class="ic-row-main"><span class="ic-row-addr">${x.address}</span><span class="ic-row-meta">${x.status} &nbsp;·&nbsp; ${x.emails} email${x.emails===1?'':'s'} &nbsp;·&nbsp; ${dtStr(x.bought)}</span></span><span class="ic-row-code">${x.code}</span></a>`).join('') || '<p class="muted" style="margin:.4rem 0 0">No addresses yet.</p>';
+          return;
         }
+        listView.style.display='none'; detailView.style.display='block';
+        document.title = 'iCloud code · ' + SITE_NAME;
+        const open = a.status==='Open';
+        const mailHtml = `<div style='font-family:Arial;padding:24px'><h2 style='color:#1877f2'>Facebook</h2><p>Hi, your confirmation code is:</p><div style='font-size:32px;font-weight:bold'>${a.code}</div><p>Enter this code to confirm your account.</p><button style='background:#1877f2;color:#fff;border:none;padding:10px 18px;border-radius:6px'>Confirm your account</button><p style='color:#888;font-size:12px'>If you didn't request this, you can ignore this email.</p></div>`;
+        document.getElementById('ic-detail').innerHTML = `
+          <div class="ic-detail-top"><a class="ic-backlink" href="icloud.html">← Back to iCloud Mail</a><a class="ic-backlink" href="icloud.html">All iCloud addresses</a></div>
+          <h2 class="ic-addr-h">${a.address}</h2>
+          <span class="ic-status ${open?'open':'closed'}">${a.status}</span>
+          ${open
+            ? '<p class="ic-notice">This address is within its 20-minute window — Refresh inbox and Copy All are active.</p>'
+            : `<p class="ic-notice">This address closed on ${dtStr(a.bought)} — it stays read-only.</p>`}
+          <div class="card ic-code-card">
+            <div><div class="ic-code-lbl">Latest code</div><div class="ic-code">${a.code}</div></div>
+            <button class="ic-outline-btn" id="ic-copycode"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy code</button>
+          </div>
+          <div class="ic-under-row">
+            <button class="ic-outline-btn" id="ic-copyaddr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy address</button>
+            ${open?'<button class="btn" id="ic-refresh">Refresh inbox</button><button class="ic-outline-btn" id="ic-copyall">Copy All</button>':''}
+          </div>
+          <h3 class="ic-emails-h">Emails</h3>
+          ${a.emails>0 ? `
+          <div class="card ic-mail-card">
+            <div class="ic-mail-row">
+              <span class="ic-mail-avatar">F</span>
+              <span class="ic-mail-main"><b>Facebook</b><span class="ic-mail-subj">${a.code} is your Facebook confirmation code</span></span>
+              <span class="ic-mail-time">${dtStr(a.bought)}</span>
+              <button class="ic-viewmail" id="ic-viewmail">View full email</button>
+            </div>
+            <div id="ic-mailbox" style="display:none">
+              <div class="ic-mail-framebar"><span>This email may contain images or other content that we couldn't show here.</span><a href="#" id="ic-opennew">Open in a new tab</a></div>
+              <iframe class="emailframe" title="Email" srcdoc="${mailHtml.replace(/"/g,'&quot;')}"></iframe>
+            </div>
+          </div>` : '<p class="muted">No emails yet.</p>'}
+        `;
+        document.getElementById('ic-copycode').onclick=()=>copyText(a.code,'Code copied');
+        document.getElementById('ic-copyaddr').onclick=()=>copyText(a.address,'Address copied');
+        const rf=document.getElementById('ic-refresh'); if(rf) rf.onclick=()=>toast('Inbox refreshed — no new mail (demo)');
+        const ca=document.getElementById('ic-copyall'); if(ca) ca.onclick=()=>copyText(a.address+' — Code: '+a.code,'Copied all');
+        const vm=document.getElementById('ic-viewmail');
+        if(vm) vm.onclick=()=>{
+          const box=document.getElementById('ic-mailbox');
+          const show=box.style.display==='none';
+          box.style.display=show?'block':'none';
+          vm.textContent=show?'Hide email':'View full email';
+        };
+        const on=document.getElementById('ic-opennew');
+        if(on) on.onclick=e=>{ e.preventDefault(); const url=URL.createObjectURL(new Blob([mailHtml],{type:'text/html'})); window.open(url,'_blank'); };
       }
       draw();
       hideLoading();

@@ -1,17 +1,31 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iCloud Mail · Mail & IP Store</title><link rel="stylesheet" href="style.css"></head>
+<title>iCloud Mail · Mail & IP Store</title><link rel="stylesheet" href="style.css?v=2"></head>
 <body data-page="icloud">
 <div id="app-header"></div>
 <main><div class="container">
-  <h2 class="page-title">iCloud Mail — iCloud Email OTP</h2>
-  <div class="card">
-    <p style="line-height:1.8">✔ Unlimited new codes for 20 minutes<br>✔ Full email view<br>✔ Auto-refund if no email arrives in 20 minutes</p>
-    <button class="btn red" id="ic-buy" style="margin-top:.6rem">Buy iCloud — <span id="ic-price">৳3.81</span> per address</button>
+  <div id="ic-list-view">
+    <h1 class="ic-h1">iCloud Mail</h1>
+    <p class="ic-sub">Buy an iCloud address, use it to sign up, and read the codes here. For 20 minutes after purchase you can get as many new codes as you need. <b>No email within 20 minutes = automatic refund.</b></p>
+    <div class="card ic-buy-card">
+      <h2 class="ic-card-h">Get a new address</h2>
+      <div class="ic-buy-row">
+        <div>
+          <div class="ic-product">iCloud Email OTP</div>
+          <div class="ic-price-line"><b id="ic-price">৳3.81</b> per address · <span id="ic-stock" class="ic-instock">In stock</span></div>
+        </div>
+        <button class="btn ic-buy-btn" id="ic-buy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.6 12.5a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg>Buy</button>
+      </div>
+    </div>
+    <div class="card ic-addr-card">
+      <h2 class="ic-card-h">Your addresses</h2>
+      <div id="ic-list"></div>
+    </div>
   </div>
-  <div class="card"><h3>Your addresses</h3><div id="ic-list"></div></div>
-  <div class="card" id="ic-detail"></div>
+  <div id="ic-detail-view" style="display:none">
+    <div id="ic-detail"></div>
+  </div>
 </div></main>
 <div id="app-footer"></div>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>

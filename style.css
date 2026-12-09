@@ -565,6 +565,48 @@ body[data-page="product"] #buy-btn:disabled{opacity:.55}
 .mi-price{font-size:14px;font-weight:700;color:#111827;flex:none}
 .more-empty{grid-column:1/-1}
 
+/* ---------- iCloud Mail — MEASURED from original hotmail143 ---------- */
+.ic-h1{font-size:24px;font-weight:800;color:#1f2937;margin:.4rem 0 6px}
+.ic-sub{font-size:14.5px;color:#6b7280;line-height:1.6;max-width:900px;margin:0 0 20px}
+.ic-sub b{color:#374151}
+.ic-card-h{font-size:15.5px;font-weight:700;color:#1f2937;margin:0 0 14px}
+.ic-buy-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.ic-product{font-size:20px;font-weight:700;color:#1f2937}
+.ic-price-line{font-size:14.5px;color:#374151;margin-top:3px}
+.ic-instock{color:#16a34a;font-weight:600}
+.ic-outstock{color:#6b7280;font-weight:600}
+.ic-buy-btn{width:88px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px}
+.ic-row{display:flex;justify-content:space-between;align-items:center;gap:14px;text-decoration:none;padding:13px 4px;border-top:1px solid #f3f4f6}
+.ic-row:first-of-type{border-top:none}
+.ic-row-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ic-row-addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;color:#1f2937;word-break:break-all}
+.ic-row-meta{font-size:13px;color:#6b7280}
+.ic-row-code{font-size:16.5px;font-weight:800;color:#111827;flex:none}
+.ic-detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:.4rem 0 16px}
+.ic-backlink{color:#2563eb;text-decoration:none;font-size:14.5px;font-weight:500}
+.ic-addr-h{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:21px;font-weight:700;color:#1f2937;margin:0 0 10px;word-break:break-all}
+.ic-status{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:600;background:#f3f4f6;color:#4b5563}
+.ic-status.open{background:#dcfce7;color:#15803d}
+.ic-notice{font-size:14px;color:#6b7280;margin:12px 0 18px}
+.ic-code-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ic-code-lbl{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6b7280;margin-bottom:4px}
+.ic-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;color:#111827;letter-spacing:.06em}
+.ic-outline-btn{display:inline-flex;align-items:center;gap:7px;height:50px;padding:0 20px;background:#fff;border:1px solid #2563eb;color:#2563eb;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer}
+.ic-under-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px;align-items:center}
+.ic-under-row .btn{height:50px;padding:0 20px}
+.ic-emails-h{font-size:16.5px;font-weight:700;color:#1f2937;margin:0 0 12px}
+.ic-mail-card{padding:0;overflow:hidden}
+.ic-mail-row{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.ic-mail-avatar{width:38px;height:38px;flex:none;border-radius:50%;background:#ef4444;color:#fff;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+.ic-mail-main{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.ic-mail-main b{font-size:14.5px;color:#1f2937}
+.ic-mail-subj{font-size:13.5px;color:#374151;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic-mail-time{font-size:13px;color:#6b7280;white-space:nowrap}
+.ic-viewmail{background:none;border:none;color:#2563eb;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ic-mail-framebar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f9fafb;border-top:1px solid #eef1f3;padding:10px 16px;font-size:13px;color:#6b7280}
+.ic-mail-framebar a{color:#2563eb;text-decoration:none;font-weight:600}
+.ic-mail-card .emailframe{width:100%;height:340px;border:none;border-top:1px solid #eef1f3;background:#fff}
+
 /* ---------- Gmail Codes — MEASURED from original hotmail143 ---------- */
 .gc-head{display:flex;gap:16px;align-items:center;margin:.4rem 0 20px}
 .gc-key-tile{width:56px;height:56px;flex:none;border-radius:14px;background:#2563eb;color:#fff;display:inline-flex;align-items:center;justify-content:center}
