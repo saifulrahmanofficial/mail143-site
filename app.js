@@ -187,16 +187,12 @@ function deliveredItem(product){
   return fakeEmail(product.domain && product.domain.includes('.') ? product.domain : 'gmail.com')+'|'+fakePass();
 }
 
-/* Demo-tool extras only (OTP history, Gmail Codes addresses, iCloud
+/* Demo-tool extras only (Gmail Codes addresses, iCloud
    demo inbox, referrals, API key). NOT catalogue / money data. */
 function seedDemo(){
   const now = Date.now(), day = 86400000;
   return {
     coins: 0,
-    otpHistory:[
-      {service:'WhatsApp', country:'Bangladesh', number:'+88017•• •••210', code:'—', price:2.00, status:'Cancelled · refunded', date:new Date(now-1*day).toISOString()},
-      {service:'Facebook', country:'Vietnam', number:'+84 90• ••• 881', code:'—', price:2.00, status:'Failed · refunded', date:new Date(now-2*day).toISOString()},
-    ],
     codeHistory:[
       {id:551, email:'demo.student@edu.example.edu', code:'483920', status:'Already Read', time:new Date(now-5*3600000).toISOString()},
       {id:550, email:'demo.student@edu.example.edu', code:'771204', status:'Already Read', time:new Date(now-26*3600000).toISOString()},
@@ -212,7 +208,7 @@ function seedDemo(){
   };
 }
 function loadDemo(){
-  try{ const d = JSON.parse(localStorage.getItem(DEMO_KEY)); if(d && d.otpHistory) return d; }catch(e){}
+  try{ const d = JSON.parse(localStorage.getItem(DEMO_KEY)); if(d && 'refCode' in d) return d; }catch(e){}
   const d = seedDemo(); try{ localStorage.setItem(DEMO_KEY, JSON.stringify(d)); }catch(e){}
   return d;
 }
@@ -226,7 +222,7 @@ let S = Object.assign({
   memberSince: '—',
   orders: [], deposits: [], transactions: [],
 }, loadDemo());
-function save(){ try{ const d = {}; ['coins','otpHistory','codeHistory','gcAddresses','icloud','referrals','refCode','apiKey'].forEach(k => d[k] = S[k]); localStorage.setItem(DEMO_KEY, JSON.stringify(d)); }catch(e){} }
+function save(){ try{ const d = {}; ['coins','codeHistory','gcAddresses','icloud','referrals','refCode','apiKey'].forEach(k => d[k] = S[k]); localStorage.setItem(DEMO_KEY, JSON.stringify(d)); }catch(e){} }
 function setSession(email){
   S.user = email ? { email:email } : null;
   try{ if(email) localStorage.setItem(SESSION_KEY, JSON.stringify({email:email})); else localStorage.removeItem(SESSION_KEY); }catch(e){}
@@ -320,15 +316,15 @@ function renderChrome(active){
       </div>
     </div></div>
     <nav class="iconnav"><div class="iconnav-inner">
-      ${[['dashboard.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span> Dashboard'],['deposit.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span> Deposit'],['orders.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> Orders'],['otp.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span> OTP Numbers'],['gmail-codes.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span> Gmail Codes'],['transactions.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg></span> Transactions'],['referrals.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg></span> Referrals']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
+      ${[['dashboard.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span> Dashboard'],['deposit.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span> Deposit'],['orders.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> Orders'],['gmail-codes.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span> Gmail Codes'],['transactions.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg></span> Transactions'],['referrals.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg></span> Referrals']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
     </div></nav>
     <nav class="mnav">
-      ${[['dashboard.html','Home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['otp.html','OTP','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg>'],['gmail-codes.html','Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
+      ${[['dashboard.html','Home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['gmail-codes.html','Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
     </nav>
     <div class="mmenu" id="mmenu">
       <div class="mm-email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.6" r="3.4"/><path d="M5.6 19.4c1.2-3 3.6-4.5 6.4-4.5s5.2 1.5 6.4 4.5"/></svg><span>${S.user ? S.user.email : ''}</span></div>
       <div class="mm-grid">
-      ${[['dashboard.html','Dashboard','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['otp.html','OTP Numbers','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.8 10.8h6.4M8.8 13.6h4"/></svg>'],['gmail-codes.html','Gmail Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>'],['transactions.html','Transactions','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>'],['referrals.html','Referrals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg>'],['accounts.html','My Accounts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8\" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>'],['deposit-history.html','Deposit History','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2.3-2.3M12 7.5V12l3 2"/></svg>'],['profile.html','Profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.8 20.2c.9-3.1 3.3-4.7 6.2-4.7 1.2 0 2.3.3 3.2.8"/><circle cx="17.8" cy="17.8" r="3.2"/><path d="M17.8 15.9v1.9l1.4 1"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
+      ${[['dashboard.html','Dashboard','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['gmail-codes.html','Gmail Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>'],['transactions.html','Transactions','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>'],['referrals.html','Referrals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg>'],['accounts.html','My Accounts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8\" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>'],['deposit-history.html','Deposit History','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2.3-2.3M12 7.5V12l3 2"/></svg>'],['profile.html','Profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.8 20.2c.9-3.1 3.3-4.7 6.2-4.7 1.2 0 2.3.3 3.2.8"/><circle cx="17.8" cy="17.8" r="3.2"/><path d="M17.8 15.9v1.9l1.4 1"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
       </div>
       <button class="mm-logout" id="mmenu-logout"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Logout</button>
     </div>`;
@@ -962,56 +958,6 @@ if(PAGE==='accounts'){
       }
       document.querySelectorAll('#acc-chips .acc-chip').forEach(x=>x.onclick=()=>{ document.querySelectorAll('#acc-chips .acc-chip').forEach(y=>y.classList.toggle('active',y===x)); draw(x.dataset.g); });
       draw('');
-      hideLoading();
-    })();
-  }
-}
-
-if(PAGE==='otp'){
-  if(requireAuth()){
-    (async()=>{
-      showLoading();
-      await Promise.all([loadSettings(), loadUserData()]);
-      renderChrome('otp.html');
-      let otpTab='phone', otpCat='★ Popular';
-      const catsEl=document.getElementById('otp-cats');
-      catsEl.innerHTML = OTP_CATS.map(c=>`<button class="pill ${c===otpCat?'active':''}" data-oc="${c}">${c}</button>`).join('');
-      catsEl.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{ otpCat=b.dataset.oc; catsEl.querySelectorAll('.pill').forEach(x=>x.classList.toggle('active',x===b)); drawOtp(); });
-      function otpList(){
-        if(otpTab==='email') return OTP_EMAIL_POPULAR.map(([n,pr])=>({n,pr}));
-        if(otpCat==='All') return OTP_SMS_ALL.map(([n,pr])=>({n,pr}));
-        return OTP_SMS_POPULAR.map(n=>({n,pr:2}));
-      }
-      function bindSvc(){
-        document.querySelectorAll('.svc').forEach(el=>el.onclick=()=>{
-          const chosen=el.dataset.s;
-          document.getElementById('otp-country-title').textContent='Select Country (188 countries) — '+chosen;
-          document.getElementById('otp-countries').innerHTML = OTP_COUNTRIES.map(c=>`<div class="country-row"><span>${c[1]} ${c[0]}</span><span><b>${fmt(c[2])}</b> · <a href="#" class="otp-more">More options</a></span></div>`).join('');
-          document.querySelectorAll('.otp-more').forEach(a=>a.onclick=e=>{ e.preventDefault(); toast('Demo: more options for this country would open here'); });
-          document.getElementById('otp-country-wrap').scrollIntoView({behavior:'smooth'});
-        });
-      }
-      function drawOtp(){
-        const q=(document.getElementById('otp-search').value||'').toLowerCase();
-        const list=otpList().filter(s=>!q||s.n.toLowerCase().includes(q));
-        document.getElementById('otp-services').innerHTML = list.map(s=>`<div class="svc" data-s="${s.n}">📱<br>${s.n}<br><span class="muted small">from ${fmt(s.pr)}</span></div>`).join('') || '<p class="muted">No services match your search.</p>';
-        document.getElementById('otp-more-wrap').innerHTML = (otpTab==='phone'&&otpCat==='All'&&!q) ? '<button class="btn light" style="border:1px solid var(--border)" id="otp-more">Show more (919)</button>' : '';
-        const mb=document.getElementById('otp-more'); if(mb) mb.onclick=()=>{ mb.outerHTML='<p class="muted small">The full list (900+ services) loads from the provider — demo.</p>'; };
-        bindSvc();
-      }
-      document.getElementById('otp-search').addEventListener('input',drawOtp);
-      document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-        document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active');
-        otpTab = t.dataset.tab==='email' ? 'email' : 'phone';
-        if(otpTab==='email'){
-          document.getElementById('otp-services').innerHTML='';
-          document.getElementById('otp-more-wrap').innerHTML='';
-          const ld=document.getElementById('otp-loading'); ld.style.display='block';
-          setTimeout(()=>{ ld.style.display='none'; drawOtp(); },700);
-        } else drawOtp();
-      });
-      document.getElementById('otp-hist').innerHTML = S.otpHistory.map(h=>`<tr><td>${h.service}<br><span class="muted small">${h.country}</span></td><td>${h.number}</td><td>${h.code}</td><td>${fmt(h.price)}<br><span class="muted small">refunded</span></td><td><span class="badge ${h.status.indexOf('Cancelled')===0?'amber':'red'}">${h.status}</span></td><td>${todayStr(new Date(h.date))}</td></tr>`).join('');
-      drawOtp();
       hideLoading();
     })();
   }
