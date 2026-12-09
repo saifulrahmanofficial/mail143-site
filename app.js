@@ -691,31 +691,39 @@ if(PAGE==='gateway'){
       if(!m){ sessionStorage.removeItem('gw_attempt'); location.href='deposit.html'; return; }
       const isBkash = m.key.startsWith('bkash');
       const gwId = String(Math.floor(100000000+Math.random()*899999999));
-      document.getElementById('gw-title').textContent = m.gwTitle+' - '+SITE_NAME;
-      document.getElementById('gw-amount').textContent = att.amount.toFixed(2)+' BDT';
+      document.title = 'Payment · ' + SITE_NAME;
+      const brand = (m.name || m.gwTitle || '').split(' ')[0];
+      const amtStr = att.amount.toFixed(2)+' BDT';
+      if(m.logo){ const lg=document.getElementById('gw-logo'); lg.src=m.logo; lg.style.display='block'; }
+      document.getElementById('gw-amount').textContent = amtStr;
       document.getElementById('gw-merchant').textContent = SITE_NAME;
+      const copyBtn = v => `<button class="gw-copy" data-copy="${v}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>`;
       document.getElementById('gw-steps').innerHTML = `
-        <div class="gw-step"><span class="gw-num">1</span><span>Dial <b>${m.ussd}</b> or open the ${m.gwTitle.split(' ')[0]} app</span></div>
-        <div class="gw-step"><span class="gw-num">2</span><span>Choose <b>${m.gwAction}</b></span></div>
-        <div class="gw-step"><span class="gw-num">3</span><span>Send to this number:</span></div>
-        <div class="copyrow"><span>${m.gwNumber}</span><button data-copy="${m.gwNumber}">Copy</button></div>
-        <div class="gw-step"><span class="gw-num">4</span><span>Amount:</span></div>
-        <div class="copyrow"><span>${att.amount.toFixed(2)} BDT</span><button data-copy="${att.amount.toFixed(2)}">Copy</button></div>
-        <div class="gw-step"><span class="gw-num">5</span><span>Enter your PIN inside your own app to confirm</span></div>
-        <div class="gw-step"><span class="gw-num">6</span><span>Paste the <b>Transaction ID</b> in the box below and press Verify</span></div>`;
+        <div class="gw-step"><span class="gw-num">1</span><span>Dial <b>${m.ussd}</b> or open the <b>${brand}</b> app.</span></div>
+        <div class="gw-step"><span class="gw-num">2</span><span>Choose: <b>${m.gwAction}</b></span></div>
+        <div class="gw-step"><span class="gw-num">3</span><span>Enter the Number: <span class="gw-hl">${m.gwNumber}</span></span>${copyBtn(m.gwNumber)}</div>
+        <div class="gw-step"><span class="gw-num">4</span><span>Enter the Amount: <span class="gw-hl">${amtStr}</span></span>${copyBtn(att.amount.toFixed(2))}</div>
+        <div class="gw-step"><span class="gw-num">5</span><span>Now enter your <b>${brand}</b> PIN to confirm.</span></div>
+        <div class="gw-step"><span class="gw-num">6</span><span>Put the <b>Transaction ID</b> in the box below and press <b>Verify</b></span></div>`;
       document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(b.dataset.copy,'Copied'));
       hideLoading();
       let revealed=false;
+      const errBox=document.getElementById('gw-error');
+      const showErr=msg=>{ errBox.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="1.15" fill="currentColor" stroke="none"/></svg><span>'+msg+'</span>'; errBox.style.display='flex'; };
       document.getElementById('gw-verify').onclick = async ()=>{
         const trx=(document.getElementById('gw-trx').value||'').trim();
         if(isBkash && !revealed){
           revealed=true;
           document.getElementById('gw-mobile-wrap').style.display='block';
-          const rb=document.getElementById('gw-red'); rb.style.display='block'; rb.textContent='Enter mobile number';
+          showErr('Enter mobile number');
           return;
         }
-        const isWrongTest = trx.toUpperCase()==='WRONGTEST99'; /* spec: WRONGTEST99 or <8 chars = failed reference */
-        if(!isBkash && !isWrongTest && trx.length>=8 && /^[a-z0-9]+$/i.test(trx)){
+        if(isBkash && !(document.getElementById('gw-mobile').value||'').trim()){ showErr('Enter mobile number'); return; }
+        if(!trx){ showErr('Enter Transaction ID'); return; }
+        const isWrongTest = trx.toUpperCase()==='WRONGTEST99';
+        if(isWrongTest){ showErr('Transaction ID already exists'); return; }
+        if(trx.length<8 || !/^[a-z0-9]+$/i.test(trx)){ showErr('Invalid Transaction ID'); return; }
+        {
           /* success path (Nagad-style in the spec) — record in Supabase + credit wallet */
           if(S.user){
             await sbInsert('deposits', { email:S.user.email, amount:att.amount, method:m.gwTitle, trx_id:gwId, status:'Approved' });
@@ -731,13 +739,6 @@ if(PAGE==='gateway'){
           setTimeout(()=>location.href='deposit-history.html',1800);
           return;
         }
-        /* wrong / too-short TrxID → Pending page → deposit-history red alert, NO record */
-        sessionStorage.removeItem('gw_attempt'); sessionStorage.setItem('dh_banner','noref');
-        document.getElementById('gw-main').style.display='none';
-        const pend=document.getElementById('gw-pending'); pend.style.display='block';
-        document.getElementById('gw-pend-sum').innerHTML=`Payment Method: ${m.name}<br>Amount Paid: ${att.amount.toFixed(2)}BDT`;
-        let n=4; const cd=document.getElementById('gw-count');
-        const iv=setInterval(()=>{ n--; if(cd) cd.textContent='Redirecting in '+n+' seconds...'; if(n<=0){ clearInterval(iv); location.href='deposit-history.html'; } },1000);
       };
     })();
   }
