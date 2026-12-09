@@ -1098,78 +1098,103 @@ if(PAGE==='icloud'){
       showLoading();
       await Promise.all([loadSettings(), loadCatalogue(), loadUserData()]);
       renderChrome('icloud.html');
-      /* Demo tool page (unchanged behaviour): the price comes from the
-         iCloud product when the store has one, else the demo default. */
-      const p = PRODS.find(x=>x.cat==='icloud-facebook-20-min-otp-warranty') || { id:null, name:'iCloud Email OTP', cat:'icloud-facebook-20-min-otp-warranty', price:3.81, stock:0 };
+      /* Real data: addresses come from the user's real iCloud orders.
+         Each delivered stock line is "address|app-specific-password"
+         (the password part is what lets the backend read the inbox). */
+      const p = PRODS.find(x=>x.cat==='icloud-facebook-20-min-otp-warranty') || { id:null, slug:null, name:'iCloud Email OTP', cat:'icloud-facebook-20-min-otp-warranty', price:3.81, stock:0 };
       document.getElementById('ic-price').textContent = fmt(p.price);
       const stockEl = document.getElementById('ic-stock');
       if(p.stock>0){ stockEl.textContent='In stock'; stockEl.className='ic-instock'; } else { stockEl.textContent='Out of stock'; stockEl.className='ic-outstock'; }
-      document.getElementById('ic-buy').onclick=()=>{
-        if(S.balance < p.price){ toast('Insufficient balance — add funds first'); return; }
-        S.balance=Math.round((S.balance-p.price)*100)/100;
-        const addr=fakeEmail('icloud.com');
-        const entry={id:38835+S.icloud.length+1, address:addr, code:String(Math.floor(10000+Math.random()*89999)), status:'Open', bought:new Date().toISOString(), emails:1};
-        S.icloud.unshift(entry);
-        save(); renderChrome('icloud.html'); draw(); toast('iCloud address purchased (demo)');
-      };
+      const buyBtn = document.getElementById('ic-buy');
+      if(p.stock>0 && p.slug){
+        buyBtn.onclick=()=>{ location.href='product.html?slug='+p.slug; };
+      } else {
+        buyBtn.disabled = true;
+      }
+      const IC = [];
+      S.orders.filter(o=>o.cat==='icloud-facebook-20-min-otp-warranty').forEach(o=>{
+        (o.items||[]).forEach((line,idx)=>{
+          const parts = String(line).split('|').map(s=>s.trim());
+          const addr = parts[0] || '';
+          if(!addr || !addr.includes('@')) return;
+          const bought = new Date(o.date).getTime();
+          IC.push({ key:o.id+':'+idx, address:addr, pass:parts[1]||'', bought:o.date,
+            status:(Date.now()-bought < 20*60*1000) ? 'Open' : 'Closed',
+            lastFetch:null });
+        });
+      });
       const dtStr = iso => { const d=new Date(iso); return todayStr(d) + ', ' + d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
+      const escH = s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
       function draw(){
         const sel = new URLSearchParams(location.search).get('id');
-        const a = sel ? S.icloud.find(x=>x.id===Number(sel)) : null;
+        const a = sel ? IC.find(x=>x.key===sel) : null;
         const listView = document.getElementById('ic-list-view');
         const detailView = document.getElementById('ic-detail-view');
         if(!a){
           listView.style.display='block'; detailView.style.display='none';
-          document.getElementById('ic-list').innerHTML = S.icloud.map(x=>`<a class="ic-row" href="icloud.html?id=${x.id}"><span class="ic-row-main"><span class="ic-row-addr">${x.address}</span><span class="ic-row-meta">${x.status} &nbsp;·&nbsp; ${x.emails} email${x.emails===1?'':'s'} &nbsp;·&nbsp; ${dtStr(x.bought)}</span></span><span class="ic-row-code">${x.code}</span></a>`).join('') || '<p class="muted" style="margin:.4rem 0 0">No addresses yet.</p>';
+          document.getElementById('ic-list').innerHTML = IC.map(x=>`<a class="ic-row" href="icloud.html?id=${encodeURIComponent(x.key)}"><span class="ic-row-main"><span class="ic-row-addr">${escH(x.address)}</span><span class="ic-row-meta">${x.status} &nbsp;·&nbsp; ${dtStr(x.bought)}</span></span><span class="ic-row-code">${x.lastFetch && x.lastFetch.code ? escH(x.lastFetch.code) : '—'}</span></a>`).join('') || '<p class="muted" style="margin:.4rem 0 0">No addresses yet — buy an iCloud address above and it will appear here.</p>';
           return;
         }
         listView.style.display='none'; detailView.style.display='block';
         document.title = 'iCloud code · ' + SITE_NAME;
         const open = a.status==='Open';
-        const mailHtml = `<div style='font-family:Arial;padding:24px'><h2 style='color:#1877f2'>Facebook</h2><p>Hi, your confirmation code is:</p><div style='font-size:32px;font-weight:bold'>${a.code}</div><p>Enter this code to confirm your account.</p><button style='background:#1877f2;color:#fff;border:none;padding:10px 18px;border-radius:6px'>Confirm your account</button><p style='color:#888;font-size:12px'>If you didn't request this, you can ignore this email.</p></div>`;
+        const lf = a.lastFetch;
+        const codeShown = lf && lf.code ? lf.code : '—';
+        const senderName = lf && lf.from ? lf.from.replace(/<[^>]*>/g,'').trim() : '';
         document.getElementById('ic-detail').innerHTML = `
           <div class="ic-detail-top"><a class="ic-backlink" href="icloud.html">← Back to iCloud Mail</a><a class="ic-backlink" href="icloud.html">All iCloud addresses</a></div>
-          <h2 class="ic-addr-h">${a.address}</h2>
+          <h2 class="ic-addr-h">${escH(a.address)}</h2>
           <span class="ic-status ${open?'open':'closed'}">${a.status}</span>
           ${open
             ? '<p class="ic-notice">This address is within its 20-minute window — Refresh inbox and Copy All are active.</p>'
             : `<p class="ic-notice">This address closed on ${dtStr(a.bought)} — it stays read-only.</p>`}
           <div class="card ic-code-card">
-            <div><div class="ic-code-lbl">Latest code</div><div class="ic-code">${a.code}</div></div>
+            <div><div class="ic-code-lbl">Latest code</div><div class="ic-code">${escH(codeShown)}</div></div>
             <button class="ic-outline-btn" id="ic-copycode"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy code</button>
           </div>
           <div class="ic-under-row">
             <button class="ic-outline-btn" id="ic-copyaddr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy address</button>
             ${open?'<button class="btn" id="ic-refresh">Refresh inbox</button><button class="ic-outline-btn" id="ic-copyall">Copy All</button>':''}
           </div>
+          <div id="ic-fetch-out"></div>
           <h3 class="ic-emails-h">Emails</h3>
-          ${a.emails>0 ? `
+          ${lf && (lf.from || lf.subject) ? `
           <div class="card ic-mail-card">
             <div class="ic-mail-row">
-              <span class="ic-mail-avatar">F</span>
-              <span class="ic-mail-main"><b>Facebook</b><span class="ic-mail-subj">${a.code} is your Facebook confirmation code</span></span>
-              <span class="ic-mail-time">${dtStr(a.bought)}</span>
-              <button class="ic-viewmail" id="ic-viewmail">View full email</button>
+              <span class="ic-mail-avatar">${escH((senderName || '?').charAt(0).toUpperCase())}</span>
+              <span class="ic-mail-main"><b>${escH(senderName || 'Unknown sender')}</b><span class="ic-mail-subj">${escH(lf.subject || '')}</span></span>
+              <span class="ic-mail-time">${escH(lf.receivedAt || '')}</span>
             </div>
-            <div id="ic-mailbox" style="display:none">
-              <div class="ic-mail-framebar"><span>This email may contain images or other content that we couldn't show here.</span><a href="#" id="ic-opennew">Open in a new tab</a></div>
-              <iframe class="emailframe" title="Email" srcdoc="${mailHtml.replace(/"/g,'&quot;')}"></iframe>
-            </div>
-          </div>` : '<p class="muted">No emails yet.</p>'}
+          </div>` : '<p class="muted">No emails loaded yet — press Refresh inbox to read the latest mail.</p>'}
         `;
-        document.getElementById('ic-copycode').onclick=()=>copyText(a.code,'Code copied');
+        document.getElementById('ic-copycode').onclick=()=>{ if(lf && lf.code) copyText(lf.code,'Code copied'); else toast('No code yet — refresh the inbox first'); };
         document.getElementById('ic-copyaddr').onclick=()=>copyText(a.address,'Address copied');
-        const rf=document.getElementById('ic-refresh'); if(rf) rf.onclick=()=>toast('Inbox refreshed — no new mail (demo)');
-        const ca=document.getElementById('ic-copyall'); if(ca) ca.onclick=()=>copyText(a.address+' — Code: '+a.code,'Copied all');
-        const vm=document.getElementById('ic-viewmail');
-        if(vm) vm.onclick=()=>{
-          const box=document.getElementById('ic-mailbox');
-          const show=box.style.display==='none';
-          box.style.display=show?'block':'none';
-          vm.textContent=show?'Hide email':'View full email';
+        const ca=document.getElementById('ic-copyall'); if(ca) ca.onclick=()=>copyText(a.address + (lf && lf.code ? ' — Code: ' + lf.code : ''),'Copied all');
+        const rf=document.getElementById('ic-refresh');
+        if(rf) rf.onclick=async()=>{
+          const out=document.getElementById('ic-fetch-out');
+          if(!a.pass){
+            out.innerHTML='<div class="alert amber">This address was delivered without an app-specific password, so its inbox cannot be read automatically. Stock lines for iCloud must be in the format: address|app-specific-password</div>';
+            return;
+          }
+          rf.disabled=true; const old=rf.textContent; rf.textContent='Reading…';
+          out.innerHTML='<div class="alert amber">Reading the iCloud inbox on the server…</div>';
+          try{
+            const r=await fetch(SB_URL+'/functions/v1/fetch-inbox',{ method:'POST', headers:SB_H, body:JSON.stringify({ mode:'icloud', email:a.address, password:a.pass }) });
+            const d=await r.json().catch(()=>({ ok:false, error:'Unexpected reply from the mail server.' }));
+            if(d && d.ok){
+              a.lastFetch={ code:d.code||null, from:d.from||'', subject:d.subject||'', receivedAt:d.receivedAt||'', message:d.message||'' };
+              draw();
+              toast(d.code ? 'Code found' : (d.message || 'No code in the newest messages'));
+            } else {
+              out.innerHTML=`<div class="alert red">${escH((d && d.error) || 'Could not read the inbox.')}</div>`;
+              rf.disabled=false; rf.textContent=old;
+            }
+          }catch(e){
+            out.innerHTML='<div class="alert red">Could not reach the mail server. Check your connection and try again.</div>';
+            rf.disabled=false; rf.textContent=old;
+          }
         };
-        const on=document.getElementById('ic-opennew');
-        if(on) on.onclick=e=>{ e.preventDefault(); const url=URL.createObjectURL(new Blob([mailHtml],{type:'text/html'})); window.open(url,'_blank'); };
       }
       draw();
       hideLoading();
