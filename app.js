@@ -169,7 +169,7 @@ const OTP_EMAIL_POPULAR = [['Amazon',3],['Apple',5],['Discord',2],['Facebook',4]
 const OTP_COUNTRIES = [['Bangladesh','🇧🇩',2],['Vietnam','🇻🇳',2],['Afghanistan','🇦🇫',2],['Albania','🇦🇱',2],['Egypt','🇪🇬',2],['Indonesia','🇮🇩',2.5],['Philippines','🇵🇭',3],['Kazakhstan','🇰🇿',3],['India','🇮🇳',3.5],['Pakistan','🇵🇰',4],['United States','🇺🇸',8],['United Kingdom','🇬🇧',12],['Germany','🇩🇪',15],['Canada','🇨🇦',18],['Australia','🇦🇺',20]];
 
 /* ---------------- session + user state ---------------- */
-function fmt(n){ return '৳' + Number(n||0).toFixed(2); }
+function fmt(n){ return '৳' + Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
 function todayStr(d){ return (d||new Date()).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
 function monthYear(iso){ if(!iso) return '—'; const d=new Date(iso); return d.toLocaleDateString('en-GB',{month:'short',year:'numeric'}); }
 function fakeEmail(dom){ const n = Math.random().toString(36).slice(2,10); return 'demo.'+n+'@'+(dom||'hotmail.com'); }
@@ -1210,12 +1210,30 @@ if(PAGE==='profile'){
       renderChrome('');
       const totalSpent=S.orders.reduce((a,o)=>a+o.total,0), totalDep=S.deposits.filter(d=>d.status==='Approved').reduce((a,d)=>a+d.amount,0);
       const owned=S.orders.reduce((a,o)=>a+o.items.length,0);
-      document.getElementById('pf-head').innerHTML=`<div style="display:flex;gap:1rem;align-items:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800">${(S.user.email[0]||'u').toUpperCase()}</div><div><h3 style="margin:0">${S.user.email}</h3><div class="muted">Member Since ${S.memberSince}</div><span class="badge green">Active Customer</span> <span class="badge amber">🪙 Coins: ${S.coins}</span></div></div>`;
-      document.getElementById('pf-stats').innerHTML=[['Wallet Balance',fmt(S.balance)],['Total Orders',S.orders.length],['Total Spent',fmt(totalSpent)],['Coins',S.coins],['Total Deposited',fmt(totalDep)],['Total Referrals',S.referrals.length],['Accounts Owned',owned],['Transactions',S.transactions.length]].map(x=>`<div class="stat-card"><div class="num">${x[1]}</div><div class="lbl">${x[0]}</div></div>`).join('');
-      document.getElementById('pf-info').innerHTML=`<div class="kv"><span>Name</span><b>${S.user.email.split('@')[0]}</b></div><div class="kv"><span>Email Address</span><b>${S.user.email}</b></div><div class="kv"><span>Phone Number</span><b>Not provided</b></div><div class="kv"><span>Member Since</span><b>${S.memberSince}</b></div><div class="kv"><span>Status</span><b>Active</b></div>`;
-      document.getElementById('pf-pass-form').addEventListener('submit',e=>{ e.preventDefault(); toast('Password updated (demo)'); e.target.reset(); });
-      document.getElementById('pf-apikey').value=S.apiKey;
-      document.getElementById('pf-genkey').onclick=()=>{ S.apiKey='mk_live_DEMO••••••••••••'+Math.random().toString(16).slice(2,6); save(); document.getElementById('pf-apikey').value=S.apiKey; toast('New API key generated (demo)'); };
+      const coins=Number(S.coins)||0;
+      const set=(id,v)=>{ document.getElementById(id).textContent=v; };
+      set('pf-s-balance',fmt(S.balance)); set('pf-s-orders',S.orders.length); set('pf-s-spent',fmt(totalSpent)); set('pf-s-coins',coins.toFixed(2));
+      set('pf-email',S.user.email); set('pf-since','Member since '+String(S.memberSince).replace('Sept','Sep'));
+      set('pf-r-balance',fmt(S.balance)); set('pf-r-coins',coins.toFixed(2));
+      set('pf-a-orders',S.orders.length); set('pf-a-spent',fmt(totalSpent)); set('pf-a-dep',fmt(totalDep));
+      set('pf-a-owned',owned.toLocaleString('en-US')); set('pf-a-tx',S.transactions.length);
+      document.getElementById('pf-pass-form').addEventListener('submit',e=>{
+        e.preventDefault();
+        const n=document.getElementById('pf-new').value, c=document.getElementById('pf-conf').value;
+        if(n!==c){ toast('New passwords do not match'); return; }
+        toast('Password updated (demo)'); e.target.reset();
+      });
+      function drawApi(){
+        const body=document.getElementById('pf-api-body');
+        if(S.apiKey){
+          body.innerHTML=`<p class="pf-api-desc">Use this key to access the REST endpoints.</p><div class="pf-key-row"><input id="pf-apikey" readonly value="${S.apiKey}"><button class="pf-key-copy" id="pf-copykey">Copy</button></div>`;
+          document.getElementById('pf-copykey').onclick=()=>copyText(S.apiKey,'API key copied');
+        } else {
+          body.innerHTML='<p class="pf-api-desc">No API key yet. Generate one to use the REST endpoints.</p>';
+        }
+      }
+      drawApi();
+      document.getElementById('pf-genkey').onclick=()=>{ S.apiKey='<redacted>'+Math.random().toString(16).slice(2,10)+Math.random().toString(16).slice(2,6); save(); drawApi(); toast('New API key generated (demo)'); };
       hideLoading();
     })();
   }
