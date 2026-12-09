@@ -565,6 +565,23 @@ body[data-page="product"] #buy-btn:disabled{opacity:.55}
 .mi-price{font-size:14px;font-weight:700;color:#111827;flex:none}
 .more-empty{grid-column:1/-1}
 
+/* ---------- My Accounts — MEASURED from original hotmail143 ---------- */
+.acc-sub{font-size:14px;color:#6b7280;margin:0}
+.acc-chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.acc-chip{height:36px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid #d1d5db;color:#374151;font-size:14px;font-weight:600;cursor:pointer}
+.acc-chip.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.acc-card{padding:0;overflow:hidden;margin-bottom:18px}
+.acc-card-head{display:flex;align-items:center;gap:10px;padding:16px 20px;cursor:pointer;user-select:none}
+.acc-chev{color:#6b7280;transition:transform .15s;flex:none}
+.acc-card.closed .acc-chev{transform:rotate(-90deg)}
+.acc-name{font-size:15.5px;font-weight:700;color:#1f2937}
+.acc-count{background:#dbeafe;color:#2563eb;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px}
+.acc-export{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+.acc-body{padding:0 20px 18px}
+.acc-card.closed .acc-body{display:none}
+.acc-note{font-size:13px;color:#6b7280;margin:0 0 10px}
+.acc-box{width:100%;background:#f9fafb;border:1px solid #e5e7eb;border-radius:9px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#1f2937;resize:vertical;white-space:pre-wrap;word-break:break-all}
+
 /* ---------- Deposit History — MEASURED from original hotmail143 ---------- */
 .dh-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:.4rem 0 16px}
 .dh-head-btns{display:inline-flex;gap:10px}

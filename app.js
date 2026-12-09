@@ -939,19 +939,32 @@ if(PAGE==='accounts'){
       const groups={};
       S.orders.forEach(o=>{ (groups[o.name]=groups[o.name]||[]).push(...o.items); });
       const names=Object.keys(groups);
-      document.getElementById('acc-chips').innerHTML='<button class="pill active" data-g="">All</button>'+names.map(n=>`<button class="pill" data-g="${n}">${n} (${groups[n].length})</button>`).join('');
-      function draw(f){
-        document.getElementById('acc-groups').innerHTML = names.filter(n=>!f||n===f).map(n=>`
-          <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
-            <h3 style="margin:0">${n} — ${groups[n].length} items</h3>
-            <span><button class="btn" data-exp="${n}">Export</button> <button class="btn light" style="border:1px solid var(--border)" data-cp="${n}">Copy</button></span></div>
-            <textarea class="codebox" readonly style="margin-top:.7rem">${groups[n].slice(0,2000).join('\n')}</textarea>
-            ${groups[n].length>2000?'<p class="muted small">Showing newest 2,000 — Export downloads them all.</p>':''}
-          </div>`).join('') || '<div class="card">No purchased accounts yet.</div>';
-        document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>download(b.dataset.exp.replace(/[^a-z0-9]+/gi,'-')+'.txt', groups[b.dataset.exp].join('\n')));
-        document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyText(groups[b.dataset.cp].join('\n'),'Group copied'));
+      const totalAll=names.reduce((a,n)=>a+groups[n].length,0);
+      const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      const DL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>';
+      const CHEV='<svg class="acc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
+      function drawSub(f){
+        const ns=f?[f]:names; const tot=ns.reduce((a,n)=>a+groups[n].length,0);
+        document.getElementById('acc-sub').textContent=tot.toLocaleString('en-US')+' credential(s) across '+ns.length+' product(s)';
       }
-      document.querySelectorAll('#acc-chips .pill').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#acc-chips .pill').forEach(x=>x.classList.remove('active')); b.classList.add('active'); draw(b.dataset.g); });
+      document.getElementById('acc-chips').innerHTML='<button class="acc-chip active" data-g="">All</button>'+names.map(n=>`<button class="acc-chip" data-g="${n.replace(/"/g,'&quot;')}">${n}</button>`).join('');
+      function draw(f){
+        drawSub(f);
+        document.getElementById('acc-groups').innerHTML = names.length ? names.filter(n=>!f||n===f).map(n=>{
+          const items=groups[n]; const shown=items.slice(0,2000);
+          const h=Math.min(300, Math.max(88, shown.length*22+26));
+          return `<div class="card acc-card">
+            <div class="acc-card-head" data-toggle="${n.replace(/"/g,'&quot;')}">${CHEV}<span class="acc-name">${escH(n)}</span><span class="acc-count">${items.length.toLocaleString('en-US')}</span><button class="acc-export" data-exp="${n.replace(/"/g,'&quot;')}">${DL}Export</button></div>
+            <div class="acc-body">
+              ${items.length>2000?`<p class="acc-note">Showing the newest 2,000 of ${items.length.toLocaleString('en-US')}. Export downloads them all.</p>`:''}
+              <textarea class="acc-box" readonly style="height:${h}px">${shown.join('\n')}</textarea>
+            </div>
+          </div>`;
+        }).join('') : '<div class="card">No purchased accounts yet.</div>';
+        document.querySelectorAll('[data-exp]').forEach(x=>x.onclick=e=>{ e.stopPropagation(); download(x.dataset.exp.replace(/[^a-z0-9]+/gi,'-')+'.txt', groups[x.dataset.exp].join('\n')); });
+        document.querySelectorAll('[data-toggle]').forEach(hd=>hd.onclick=()=>{ const card=hd.closest('.acc-card'); card.classList.toggle('closed'); });
+      }
+      document.querySelectorAll('#acc-chips .acc-chip').forEach(x=>x.onclick=()=>{ document.querySelectorAll('#acc-chips .acc-chip').forEach(y=>y.classList.toggle('active',y===x)); draw(x.dataset.g); });
       draw('');
       hideLoading();
     })();
