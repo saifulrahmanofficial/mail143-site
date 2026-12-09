@@ -1167,11 +1167,36 @@ if(PAGE==='referrals'){
       showLoading();
       await Promise.all([loadSettings(), loadUserData()]);
       renderChrome('referrals.html');
-      const link=location.origin+location.pathname.replace('referrals.html','login.html')+'?mode=register&ref='+S.refCode;
+      // Stable per-user 8-character referral code derived from the email.
+      let h=0; const em=S.user.email.toLowerCase();
+      for(let i=0;i<em.length;i++){ h=(h*31 + em.charCodeAt(i))>>>0; }
+      const code=(h.toString(36).toUpperCase() + 'ABCDEFGH').replace(/[^A-Z0-9]/g,'').slice(0,8).padEnd(8,'0');
+      const link=location.origin+location.pathname.replace('referrals.html','login.html')+'?mode=register&ref='+code;
       document.getElementById('ref-link').value=link;
-      document.getElementById('ref-copy').onclick=()=>copyText(link,'Referral link copied');
-      document.getElementById('ref-stats').innerHTML=[['Total Referrals',S.referrals.length],['Total Earned',fmt(0)],['This Month',fmt(0)]].map(x=>`<div class="stat-card"><div class="num">${x[1]}</div><div class="lbl">${x[0]}</div></div>`).join('');
-      document.getElementById('ref-rows').innerHTML = S.referrals.length ? S.referrals.map(r=>`<tr><td>${r.name}</td><td>${r.email}</td><td>${r.joined}</td><td>${fmt(r.earned)}</td></tr>`).join('') : '<tr><td colspan="4" class="muted">No referrals yet — share your link!</td></tr>';
+      document.getElementById('ref-code').textContent=code;
+      const copyBtn=document.getElementById('ref-copy');
+      copyBtn.onclick=()=>{
+        copyText(link,'Referral link copied');
+        const inp=document.getElementById('ref-link'); inp.focus(); inp.select();
+        const txt=document.getElementById('ref-copy-txt'); txt.textContent='✓ Copied';
+        setTimeout(()=>{ txt.textContent='Copy'; },1600);
+      };
+      const refs=S.referrals||[];
+      const completed=refs.filter(r=>r.completed || Number(r.earned)>0).length;
+      document.getElementById('ref-invited').textContent=refs.length;
+      document.getElementById('ref-completed').textContent=completed;
+      document.getElementById('ref-pending').textContent=refs.length-completed;
+      const coins=Number(S.coins)||0;
+      document.getElementById('ref-coins').textContent=coins.toFixed(2);
+      document.getElementById('ref-coins2').textContent=coins.toFixed(2);
+      if(coins>0){
+        document.getElementById('ref-convert-note').style.display='none';
+        const cb=document.getElementById('ref-convert'); cb.style.display='inline-block';
+        cb.onclick=()=>{ S.balance=Math.round((S.balance+coins)*100)/100; S.coins=0; save(); renderChrome('referrals.html'); document.getElementById('ref-coins').textContent='0.00'; document.getElementById('ref-coins2').textContent='0.00'; cb.style.display='none'; document.getElementById('ref-convert-note').style.display='block'; toast('Coins converted to balance (demo)'); };
+      }
+      if(refs.length){
+        document.getElementById('ref-people').innerHTML=refs.map(r=>`<div class="ref-person"><span><b>${r.name||r.email}</b><br><span class="muted small">${r.email} · Joined ${r.joined||''}</span></span><span class="badge ${(r.completed||Number(r.earned)>0)?'green':'amber'}">${(r.completed||Number(r.earned)>0)?'Completed':'Pending'}</span></div>`).join('');
+      }
       hideLoading();
     })();
   }

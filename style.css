@@ -565,6 +565,27 @@ body[data-page="product"] #buy-btn:disabled{opacity:.55}
 .mi-price{font-size:14px;font-weight:700;color:#111827;flex:none}
 .more-empty{grid-column:1/-1}
 
+/* ---------- Referrals — MEASURED from original hotmail143 ---------- */
+.ref-paused{display:flex;align-items:center;gap:8px;background:#fffbeb;color:#92400e;border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:16px}
+.ref-link-card{background:linear-gradient(120deg,#2563eb,#1e40af);border-radius:14px;padding:22px;color:#fff;margin-bottom:18px}
+.ref-link-h{font-size:16.5px;font-weight:700;margin:0 0 4px;color:#fff}
+.ref-link-sub{font-size:14px;color:#dbeafe;margin:0 0 16px}
+.ref-link-row{display:flex;gap:12px}
+body[data-page="referrals"] .ref-link-row input{flex:1;min-width:0;height:48px;background:#fff;border:none;border-radius:9px;padding:0 14px;font-size:14px;color:#1f2937}
+.ref-copy-btn{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 18px;background:#fff;color:#1e40af;border:none;border-radius:9px;font-size:14.5px;font-weight:700;cursor:pointer;align-self:center;flex:none}
+.ref-code-line{font-size:13.5px;color:#dbeafe;margin:12px 0 0}
+.ref-code-line b{color:#fff}
+.ref-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.ref-stats .tx-stat{padding:20px 18px}
+.tx-ic.amber{background:#fef3c7;color:#d97706}
+.ref-bottom{display:grid;grid-template-columns:1fr 2fr;gap:18px}
+.ref-card-h{font-size:15.5px;font-weight:700;color:#1f2937;margin:0 0 10px}
+.ref-text{font-size:14px;color:#374151;line-height:1.6;margin:0 0 6px}
+.ref-person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f3f4f6}
+.ref-person:first-child{border-top:none;padding-top:2px}
+@media (max-width:900px){ .ref-stats{grid-template-columns:repeat(2,1fr)} .ref-bottom{grid-template-columns:1fr} }
+@media (max-width:560px){ .ref-link-row{flex-direction:column} .ref-copy-btn{align-self:stretch;justify-content:center} }
+
 /* ---------- Transactions — MEASURED from original hotmail143 ---------- */
 .tx-h1{font-size:24px;font-weight:800;color:#1f2937;margin:0}
 .tx-export-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;background:#fff;color:#1f2937;border:1px solid #d1d5db;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer}

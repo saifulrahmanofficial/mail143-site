@@ -1,20 +1,39 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Referrals · Mail & IP Store</title><link rel="stylesheet" href="style.css"></head>
+<title>Referrals · Mail & IP Store</title><link rel="stylesheet" href="style.css?v=2"></head>
 <body data-page="referrals">
 <div id="app-header"></div>
 <main><div class="container">
-  <h2 class="page-title" style="margin:.4rem 0">Referrals</h2>
-  <p class="muted" style="margin-bottom:1rem">Earn 5% of every deposit your friends make, paid instantly to your wallet.</p>
-  <div class="stat-grid" id="ref-stats"></div>
-  <div class="card"><h3>Your referral link</h3>
-    <div class="copyrow" style="justify-content:space-between"><input id="ref-link" readonly style="border:none;background:transparent"><button id="ref-copy">Copy</button></div>
-    <p class="muted small" style="margin-top:.4rem">Share this link with your friends — when they sign up and deposit, you earn 5%.</p>
+  <h1 class="tx-h1" style="margin:.4rem 0 14px">Referrals</h1>
+  <div class="ref-paused"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5"/><path d="M12 7.8v.4"/></svg>The referral programme is currently paused.</div>
+  <div class="ref-link-card">
+    <h2 class="ref-link-h">Your referral link</h2>
+    <p class="ref-link-sub">Earn 3.00 coins each time someone you invite makes their first deposit of ৳50.00 or more.</p>
+    <div class="ref-link-row">
+      <input id="ref-link" readonly>
+      <button class="ref-copy-btn" id="ref-copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="ref-copy-txt">Copy</span></button>
+    </div>
+    <p class="ref-code-line">Code: <b id="ref-code"></b></p>
   </div>
-  <div class="card"><h3>Your Referrals</h3>
-    <table><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Earned</th></tr></thead><tbody id="ref-rows"></tbody></table>
+  <div class="ref-stats">
+    <div class="tx-stat"><span class="tx-ic blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M4.5 20c.8-3.2 3-5 5.5-5 1 0 2 .3 2.8.8"/><path d="M18.5 8v6M15.5 11h6"/></svg></span><span><span class="tx-stat-lbl">Total invited</span><span class="tx-stat-val" id="ref-invited">0</span></span></div>
+    <div class="tx-stat"><span class="tx-ic green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.4 2.6 2.6 5-5.6"/></svg></span><span><span class="tx-stat-lbl">Completed</span><span class="tx-stat-val" id="ref-completed">0</span></span></div>
+    <div class="tx-stat"><span class="tx-ic amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span><span class="tx-stat-lbl">Pending</span><span class="tx-stat-val" id="ref-pending">0</span></span></div>
+    <div class="tx-stat"><span class="tx-ic purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6"/><path d="M5 11.5v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6"/></svg></span><span><span class="tx-stat-lbl">Coins available</span><span class="tx-stat-val" id="ref-coins">0.00</span></span></div>
+  </div>
+  <div class="ref-bottom">
+    <div class="card">
+      <h2 class="ref-card-h">Convert coins</h2>
+      <p class="ref-text">1 coin = ৳1.00 balance. You have <span id="ref-coins2">0.00</span> coins.</p>
+      <p class="ref-text" id="ref-convert-note">Invite someone to start earning coins.</p>
+      <button class="btn" id="ref-convert" style="display:none;margin-top:10px">Convert to balance</button>
+    </div>
+    <div class="card">
+      <h2 class="ref-card-h">People you invited</h2>
+      <div id="ref-people"><p class="ref-text" style="margin:0">Nobody has signed up with your link yet.</p></div>
+    </div>
   </div>
 </div></main>
 <div id="app-footer"></div>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>
