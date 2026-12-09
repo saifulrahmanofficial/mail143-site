@@ -1060,7 +1060,7 @@ if(PAGE==='gmail-codes'){
       document.querySelectorAll('.gc-back').forEach(a=>a.onclick=e=>{ e.preventDefault(); history.pushState(null,'','gmail-codes.html'); showView(); });
       document.getElementById('edu-btn').onclick=()=>{
         const v=document.getElementById('edu-email').value.trim();
-        document.getElementById('edu-out').innerHTML = v ? `<div class="alert green">Demo result for <b>${v}</b>: latest code <b>483920</b> from facebook.com — "483920 is your Facebook confirmation code" (demo result).</div>` : '<div class="alert red">Enter an email address first.</div>';
+        document.getElementById('edu-out').innerHTML = v ? '<div class="alert amber">Edu Mail Read is not available yet — Edu inboxes are held in the seller\'s private mail system, so this reader is still being built. For Hotmail/Outlook accounts, <b>Get Inbox Message (Graph API)</b> is live.</div>' : '<div class="alert red">Enter an email address first.</div>';
       };
       document.getElementById('inbox-btn').onclick=async()=>{
         const v=document.getElementById('inbox-input').value.trim();
