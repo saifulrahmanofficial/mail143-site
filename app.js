@@ -510,6 +510,7 @@ if(PAGE==='login'){
   (async()=>{
     await loadSettings();
     let mode='login';
+    const REDIR='?redirect_to=' + encodeURIComponent(location.origin + location.pathname);
     const sw=document.getElementById('auth-switch'), title=document.getElementById('auth-title'), sub=document.getElementById('auth-sub'), btn=document.getElementById('auth-btn');
     function setMode(m){ mode=m; title.textContent = m==='login' ? 'Sign In' : 'Create Account'; sub.textContent = m==='login' ? 'Welcome back. Enter your details to continue.' : 'It only takes a moment to get started.'; btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 512 512" fill="currentColor" style="vertical-align:-3px;margin-right:.45rem"><path d="M352 96h64c17.7 0 32 14.3 32 32V384c0 17.7-14.3 32-32 32h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h64c53 0 96-43 96-96V128c0-53-43-96-96-96h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32zM105.5 201.5c-12.4 12.4-12.4 32.6 0 45l48 48c12.4 12.4 32.6 12.4 45 0s12.4-32.6 0-45L176 256h161c17.7 0 32-14.3 32-32s-14.3-32-32-32H176l22.5-22.5c12.4-12.4 12.4-32.6 0-45s-32.6-12.4-45 0l-48 48z"/></svg>' + (m==='login' ? 'Sign In' : 'Create Account'); sw.innerHTML = m==='login' ? `Don't have an account? <a href="#" id="sw-link">Create one</a>` : `Already registered? <a href="#" id="sw-link">Sign in</a>`; document.getElementById('sw-link').onclick=e=>{e.preventDefault(); setMode(mode==='login'?'register':'login');}; const reg = m==='register'; const cw=document.getElementById('auth-confirm-wrap'), rw=document.getElementById('auth-ref-wrap'), fw=document.getElementById('auth-forgot'); if(cw) cw.style.display = reg?'':'none'; if(rw) rw.style.display = reg?'':'none'; if(fw) fw.style.display = reg?'none':''; document.title = (reg?'Create Account':'Sign In')+' · '+SITE_NAME; }
     setMode(new URLSearchParams(location.search).get('mode')==='register' ? 'register' : 'login');
@@ -519,7 +520,7 @@ if(PAGE==='login'){
       e.preventDefault();
       const em=document.getElementById('auth-email').value.trim();
       if(!em){ alert('Enter your email address above first, then tap Forgot.'); return; }
-      const res=await authReq('recover', { email: em });
+      const res=await authReq('recover' + REDIR, { email: em });
       if(res.ok) alert('If an account exists for ' + em + ', a password-reset link has been emailed. Open that link to set a new password.');
       else alert('Could not send the reset email. Please try again later.');
     }); }
@@ -562,21 +563,21 @@ if(PAGE==='login'){
     function showVerify(email){
       verifyEmail=email;
       title.textContent='Verify Your Email';
-      sub.textContent='We sent an email to ' + email + '. Click the confirmation link in it to activate your account — or, if the email shows a verification code, enter it below.';
+      sub.textContent='We sent a verification link to ' + email + '. Open that email and click the confirmation link to activate your account, then come back here and sign in. If you do not see the email, check your Spam or Promotions folder.';
       const emWrap=document.getElementById('auth-email').closest('label'); if(emWrap) emWrap.style.display='none';
       const pr=document.querySelector('.pass-row'); if(pr) pr.style.display='none';
       const pf=document.getElementById('auth-pass').closest('.field'); if(pf) pf.style.display='none';
       document.getElementById('auth-confirm-wrap').style.display='none';
-      document.getElementById('auth-code-wrap').style.display='';
+      document.getElementById('auth-code-wrap').style.display='none';
       sw.innerHTML='';
-      btn.disabled=false; btn.textContent='Verify & Create Account';
+      btn.disabled=false; btn.textContent='Go to Sign In';
     }
     const rs=document.getElementById('auth-resend');
     if(rs) rs.addEventListener('click', async e=>{
       e.preventDefault();
       if(!verifyEmail) return;
-      const r=await authReq('resend', { type:'signup', email:verifyEmail });
-      alert(r.ok ? 'A new verification code has been sent to ' + verifyEmail + '.' : 'Could not resend the code. Please wait a moment and try again.');
+      const r=await authReq('resend' + REDIR, { type:'signup', email:verifyEmail });
+      alert(r.ok ? 'A new verification email has been sent to ' + verifyEmail + '.' : 'Could not resend the email. Please wait a moment and try again.');
     });
     document.getElementById('auth-form').addEventListener('submit', async e=>{
       e.preventDefault();
@@ -588,20 +589,15 @@ if(PAGE==='login'){
       const adopt=(d)=>{ AUTH = { email:email, access_token:d.access_token, refresh_token:d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }; saveAuth(); S.user = { email:email }; };
       const errMsg=d=> (d && (d.msg || d.message || d.error_description || d.error)) || 'Something went wrong. Please try again.';
       if(verifyEmail){
-        const code=document.getElementById('auth-code').value.trim();
-        if(!code){ alert('Enter the verification code from your email.'); btn.disabled=false; btn.textContent='Verify & Create Account'; return; }
-        const v=await authReq('verify', { type:'signup', email:verifyEmail, token:code });
-        if(!v.ok || !v.data || !v.data.access_token){ fail(errMsg(v.data)); return; }
-        adopt(v.data);
-        await sbReq('app_users', { method:'POST', body:{ email:verifyEmail, balance:0 }, headers:{ 'Prefer':'resolution=ignore-duplicates' } });
-        location.href='dashboard.html?welcome=1';
+        /* Link-based verification: the button just returns to the sign-in view. */
+        location.href='login.html';
         return;
       }
       if(mode==='register'){
         const p2=document.getElementById('auth-pass2').value;
         if(pass.length<6){ fail('Password must be at least 6 characters.'); return; }
         if(pass!==p2){ fail('Passwords do not match.'); return; }
-        const res=await authReq('signup', { email:email, password:pass });
+        const res=await authReq('signup' + REDIR, { email:email, password:pass });
         if(!res.ok){ fail(errMsg(res.data)); return; }
         if(res.data && res.data.access_token){ adopt(res.data); }
         else { showVerify(email); return; }
@@ -609,7 +605,7 @@ if(PAGE==='login'){
         const res=await authReq('token?grant_type=password', { email:email, password:pass });
         if(!res.ok || !res.data || !res.data.access_token){
           const m=errMsg(res.data);
-          if(/not confirmed/i.test(m)){ await authReq('resend', { type:'signup', email:email }); showVerify(email); alert('Your email is not verified yet. We sent a new verification code to ' + email + '.'); }
+          if(/not confirmed/i.test(m)){ await authReq('resend' + REDIR, { type:'signup', email:email }); showVerify(email); alert('Your email is not verified yet. We sent a new verification email to ' + email + '.'); }
           else fail(m);
           return;
         }
