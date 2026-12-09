@@ -1062,9 +1062,33 @@ if(PAGE==='gmail-codes'){
         const v=document.getElementById('edu-email').value.trim();
         document.getElementById('edu-out').innerHTML = v ? `<div class="alert green">Demo result for <b>${v}</b>: latest code <b>483920</b> from facebook.com — "483920 is your Facebook confirmation code" (demo result).</div>` : '<div class="alert red">Enter an email address first.</div>';
       };
-      document.getElementById('inbox-btn').onclick=()=>{
+      document.getElementById('inbox-btn').onclick=async()=>{
         const v=document.getElementById('inbox-input').value.trim();
-        document.getElementById('inbox-out').innerHTML = v ? '<div class="alert green">Demo: fetched the latest message for this account — code <b>771204</b> from instagram.com (demo result).</div>' : '<div class="alert red">Paste the account line first.</div>';
+        const out=document.getElementById('inbox-out');
+        const btn=document.getElementById('inbox-btn');
+        if(!v){ out.innerHTML='<div class="alert red">Paste the account line first.</div>'; return; }
+        const modeTxt=document.getElementById('inbox-mode').value || '';
+        if(!/^graph/i.test(modeTxt)){
+          out.innerHTML='<div class="alert amber">OAuth2 (IMAP) mode is still being tested. Please choose <b>Graph API</b> mode for now — that one is live.</div>';
+          return;
+        }
+        btn.disabled=true; const oldBtn=btn.innerHTML; btn.textContent='Fetching…';
+        out.innerHTML='<div class="alert amber">Reading the inbox on the server…</div>';
+        try{
+          const r=await fetch(SB_URL+'/functions/v1/fetch-inbox',{ method:'POST', headers:SB_H, body:JSON.stringify({ mode:'graph', account:v }) });
+          const d=await r.json().catch(()=>({ ok:false, error:'Unexpected reply from the mail server.' }));
+          if(d && d.ok && d.code){
+            const escX=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+            out.innerHTML=`<div class="alert green">Latest code for this account: <b style="font-size:1.25rem">${escX(d.code)}</b>${d.from?` — from ${escX(d.from)}`:''}${d.subject?`<br><span style="font-weight:500">${escX(d.subject)}</span>`:''}</div>`;
+          } else if(d && d.ok){
+            out.innerHTML=`<div class="alert amber">${d.message || 'No verification code found in the newest messages.'}</div>`;
+          } else {
+            out.innerHTML=`<div class="alert red">${(d && d.error) || 'Could not fetch the inbox.'}</div>`;
+          }
+        }catch(e){
+          out.innerHTML='<div class="alert red">Could not reach the mail server. Check your connection and try again.</div>';
+        }
+        btn.disabled=false; btn.innerHTML=oldBtn;
       };
       hideLoading();
     })();
