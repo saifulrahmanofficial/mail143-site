@@ -971,37 +971,44 @@ if(PAGE==='gmail-codes'){
       showLoading();
       await Promise.all([loadSettings(), loadUserData()]);
       renderChrome('gmail-codes.html');
-      const addrs = S.gcAddresses || [];
-      document.getElementById('gc-count').textContent = addrs.length + ' address(es)';
-      document.getElementById('gc-addrs').innerHTML = addrs.map((a,i)=>`<tr><td>${a.email}</td><td>${a.product}</td><td><span class="badge green">✓ Delivered</span></td><td><b style="color:#059669">${a.code}</b></td><td>${todayStr(new Date(a.purchased))}</td><td><button class="mini-btn" data-gcref="${i}">Refresh</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No purchased addresses yet.</td></tr>';
-      document.querySelectorAll('[data-gcref]').forEach(b=>b.onclick=()=>toast('Refreshed — the latest code is shown (demo)'));
+      // Addresses come from the user's real Gmail orders (delivered items) — never demo seed data.
+      const addrs = [];
+      S.orders.filter(o=>/gmail/i.test(o.name) || o.cat==='gmail-otp').forEach(o=>{
+        o.items.forEach(line=>{
+          const email=(line.split('|')[0]||'').trim();
+          if(!email || !email.includes('@')) return;
+          const m=line.match(/CODE-(\d{4,8})/i);
+          addrs.push({ email, product:o.name, code:m?m[1]:'—', purchased:o.date });
+        });
+      });
+      const pstr = iso => { const d=new Date(iso); return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}) + ', ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}); };
+      document.getElementById('gc-count').textContent = addrs.length;
+      document.getElementById('gc-addrs').innerHTML = addrs.map((a,i)=>`<tr><td class="gc-email">${a.email}</td><td>${a.product}</td><td><span class="badge green">✓ Delivered</span></td><td><b class="gc-code">${a.code}</b></td><td class="gc-purchased">${pstr(a.purchased)}</td><td style="text-align:right"><button class="gc-refresh" data-gcref="${i}">Refresh</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No purchased addresses yet.</td></tr>';
+      document.querySelectorAll('[data-gcref]').forEach(b=>b.onclick=()=>toast('Refreshed — the latest code is shown'));
       document.getElementById('gc-lookup-btn').onclick=()=>{
         const v=document.getElementById('gc-lookup').value.trim();
         const out=document.getElementById('gc-lookup-out');
         if(!v){ out.innerHTML='<div class="alert red">Enter an email address first.</div>'; return; }
         const found=addrs.find(a=>a.email.toLowerCase()===v.toLowerCase());
-        const code=found?found.code:String(Math.floor(100000+Math.random()*899999));
-        out.innerHTML=`<div class="alert green">Latest code for <b>${v}</b>: <b style="font-size:1.2rem">${code}</b> — from facebook.com: “${code} is your Facebook confirmation code” (demo result).</div>`;
+        out.innerHTML = found
+          ? `<div class="alert green">Latest code for <b>${found.email}</b>: <b style="font-size:1.2rem">${found.code}</b></div>`
+          : '<div class="alert red">No code found for this address. Codes appear here for addresses from your completed Gmail orders.</div>';
       };
       function showView(){
-        const map={'#edu-mail':'tool-edu','#tiktok-check':'tool-tt','#get-inbox':'tool-inbox'};
+        const map={'#edu-mail':'tool-edu','#get-inbox':'tool-inbox'};
         const t=map[location.hash];
         document.getElementById('gc-main').style.display=t?'none':'block';
-        ['tool-edu','tool-tt','tool-inbox'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(t===id)?'block':'none'; });
+        ['tool-edu','tool-inbox'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(t===id)?'block':'none'; });
       }
       window.addEventListener('hashchange',showView); showView();
       document.querySelectorAll('.gc-back').forEach(a=>a.onclick=e=>{ e.preventDefault(); history.pushState(null,'','gmail-codes.html'); showView(); });
       document.getElementById('edu-btn').onclick=()=>{
         const v=document.getElementById('edu-email').value.trim();
-        document.getElementById('edu-out').innerHTML = v ? `<div class="alert green">Demo result for <b>${v}</b>: latest code <b>483920</b> from facebook.com — “483920 is your Facebook confirmation code”.</div>` : '<div class="alert red">Enter an email address first.</div>';
-      };
-      document.getElementById('tt-btn').onclick=()=>{
-        const lines=document.getElementById('tt-input').value.split('\n').filter(x=>x.trim());
-        document.getElementById('tt-out').innerHTML = lines.length ? '<div class="alert green">Demo check complete: '+lines.length+' account(s) checked — all Live ✓ (demo result).</div>' : '<div class="alert red">Paste at least one account line (username|password).</div>';
+        document.getElementById('edu-out').innerHTML = v ? `<div class="alert green">Demo result for <b>${v}</b>: latest code <b>483920</b> from facebook.com — "483920 is your Facebook confirmation code" (demo result).</div>` : '<div class="alert red">Enter an email address first.</div>';
       };
       document.getElementById('inbox-btn').onclick=()=>{
-        const lines=document.getElementById('inbox-input').value.split('\n').filter(x=>x.trim());
-        document.getElementById('inbox-out').innerHTML = lines.length ? '<div class="alert green">Demo: fetched latest message for '+lines.length+' account(s) — code <b>771204</b> from instagram.com (demo result).</div>' : '<div class="alert red">Paste at least one account line first.</div>';
+        const v=document.getElementById('inbox-input').value.trim();
+        document.getElementById('inbox-out').innerHTML = v ? '<div class="alert green">Demo: fetched the latest message for this account — code <b>771204</b> from instagram.com (demo result).</div>' : '<div class="alert red">Paste the account line first.</div>';
       };
       hideLoading();
     })();

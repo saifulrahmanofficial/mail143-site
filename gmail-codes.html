@@ -1,69 +1,74 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gmail Codes · Mail & IP Store</title><link rel="stylesheet" href="style.css"></head>
+<title>Gmail Codes · Mail & IP Store</title><link rel="stylesheet" href="style.css?v=2"></head>
 <body data-page="gmail-codes">
 <div id="app-header"></div>
 <main><div class="container">
-  <h2 class="page-title" style="margin:.4rem 0 .2rem">Gmail Codes</h2>
-  <p class="muted" style="margin-bottom:1rem">Retrieve the verification code sent to an address you purchased.</p>
-
   <div id="gc-main">
-    <div class="card"><div class="green-head">iCloud Mail codes</div>
-      <p>Bought an iCloud address? Read its codes and full emails here.</p>
-      <a class="btn" href="icloud.html" style="margin-top:.6rem">Open OTP page</a>
+    <div class="gc-head">
+      <span class="gc-key-tile"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3"/><path d="M16 5.5 19.5 9"/><path d="M13.2 8.3l3 3"/></svg></span>
+      <div>
+        <h1 class="gc-h1">Gmail Codes</h1>
+        <p class="gc-sub">Retrieve the verification code sent to an address you purchased.</p>
+      </div>
     </div>
-    <h3 style="margin:.8rem 0">CHOOSE A TOOL</h3>
-    <div class="tool-cards" style="margin-bottom:1rem">
-      <a class="tool-card" href="#edu-mail"><h4>Edu Mail Read</h4><p class="muted small">Read a Gmail-edu / EmailFake inbox, no password needed.</p></a>
-      <a class="tool-card" href="#tiktok-check"><h4>TikTok Check</h4><p class="muted small">Check whether a TikTok account is live or dead.</p></a>
-      <a class="tool-card" href="#get-inbox"><h4>Get Inbox Message</h4><p class="muted small">Read Hotmail/Outlook inbox messages via OAuth2 or Graph API.</p></a>
+    <div class="card gc-banner">
+      <div>
+        <h3 class="gc-banner-title">iCloud Mail codes</h3>
+        <p class="gc-banner-text">Bought an iCloud address? Read its codes and full emails here.</p>
+      </div>
+      <a class="btn gc-banner-btn" href="icloud.html">Open OTP page</a>
     </div>
-    <div class="card"><div class="green-head">LOOK UP BY ADDRESS</div>
-      <label class="small muted">@ Email address</label>
-      <div style="display:flex;gap:.6rem;margin:.3rem 0;flex-wrap:wrap"><input id="gc-lookup" type="email" placeholder="address@example.com" style="flex:1;min-width:220px"><button class="btn" id="gc-lookup-btn">Get code</button></div>
-      <p class="muted small">Enter the address exactly as it appears in your order.</p>
+    <div class="gc-sec">CHOOSE A TOOL</div>
+    <div class="gc-tools">
+      <a class="gc-tool" href="#edu-mail"><h4>Edu Mail Read</h4><p>Read a Gmail-edu / EmailFake inbox, no password needed.</p></a>
+      <a class="gc-tool" href="#get-inbox"><h4>Get Inbox Message</h4><p>Read Hotmail/Outlook inbox messages via OAuth2 or Graph API.</p></a>
+    </div>
+    <div class="gc-sec">LOOK UP BY ADDRESS</div>
+    <div class="card gc-lookup-card">
+      <label class="gc-label" for="gc-lookup">Email address</label>
+      <div class="gc-lookup-row">
+        <input id="gc-lookup" type="email" placeholder="address@example.com">
+        <button class="btn gc-getcode" id="gc-lookup-btn">Get code</button>
+      </div>
+      <p class="gc-helper">Enter the address exactly as it appears in your order.</p>
       <div id="gc-lookup-out"></div>
     </div>
-    <div class="card"><div class="green-head">YOUR ADDRESSES <span class="badge blue" id="gc-count"></span></div>
-      <table><thead><tr><th>Email</th><th>Product</th><th>Status</th><th>Code</th><th>Purchased</th><th>Action</th></tr></thead><tbody id="gc-addrs"></tbody></table>
+    <div class="gc-sec">YOUR ADDRESSES <span class="gc-count" id="gc-count">0</span></div>
+    <div class="card gc-table-card">
+      <div class="ord-table-wrap">
+        <table class="ord-table gc-table"><thead><tr><th>Email</th><th>Product</th><th>Status</th><th>Code</th><th>Purchased</th><th style="text-align:right">Action</th></tr></thead><tbody id="gc-addrs"></tbody></table>
+      </div>
     </div>
   </div>
 
   <div id="tool-edu" style="display:none">
-    <p style="margin:.6rem 0"><a href="#" class="gc-back">← Back to tools</a></p>
-    <div class="card"><div class="green-head">Edu Mail Read</div>
-      <label class="small muted">Email address</label>
-      <input id="edu-email" type="email" placeholder="user@emailfake.com" style="margin:.3rem 0 .6rem">
-      <button class="btn" id="edu-btn">Edu Mail Read</button>
+    <a href="#" class="gc-back">← Back to Tools</a>
+    <h2 class="gc-panel-h">Edu Mail Read</h2>
+    <p class="gc-sub" style="margin-bottom:1rem">Read a Gmail-edu / EmailFake inbox, no password needed.</p>
+    <div class="card gc-panel-card">
+      <label class="gc-label" for="edu-email">Email</label>
+      <input id="edu-email" type="email" placeholder="email@gmail.com">
+      <button class="btn gc-panel-btn" id="edu-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Read Mail</button>
       <div id="edu-out"></div>
     </div>
   </div>
 
-  <div id="tool-tt" style="display:none">
-    <p style="margin:.6rem 0"><a href="#" class="gc-back">← Back to tools</a></p>
-    <div class="card"><div class="green-head">TikTok Check</div>
-      <label class="small muted">Account line</label>
-      <textarea id="tt-input" rows="5" placeholder="username|password" style="margin:.3rem 0"></textarea>
-      <p class="muted small">Format: username|password</p>
-      <label style="display:flex;gap:.4rem;align-items:center;margin-top:.4rem"><input type="checkbox" id="tt-proxy" style="width:auto"> Use a proxy</label>
-      <button class="btn" id="tt-btn" style="margin-top:.6rem">TikTok Check</button>
-      <div id="tt-out"></div>
-    </div>
-  </div>
-
   <div id="tool-inbox" style="display:none">
-    <p style="margin:.6rem 0"><a href="#" class="gc-back">← Back to tools</a></p>
-    <div class="card"><div class="green-head">Get Inbox Message</div>
-      <label class="small muted">Mode</label>
-      <select id="inbox-mode" style="margin:.3rem 0"><option>OAuth2 (IMAP)</option><option>Graph API</option></select>
-      <label class="small muted">Hotmail/Outlook account</label>
-      <textarea id="inbox-input" rows="5" placeholder="email|refresh_token|client_id|client_secret" style="margin:.3rem 0"></textarea>
-      <p class="muted small">Format: email|refresh_token|client_id|client_secret</p>
-      <button class="btn" id="inbox-btn" style="margin-top:.6rem">Get Inbox Message</button>
+    <a href="#" class="gc-back">← Back to Tools</a>
+    <h2 class="gc-panel-h">Get Inbox Message</h2>
+    <p class="gc-sub" style="margin-bottom:1rem">Read Hotmail/Outlook inbox messages via OAuth2 or Graph API.</p>
+    <div class="card gc-panel-card">
+      <label class="gc-label" for="inbox-mode">Mode</label>
+      <select id="inbox-mode"><option>OAuth2 (Recommended)</option><option>Graph API</option></select>
+      <label class="gc-label" for="inbox-input" style="margin-top:14px">Account</label>
+      <input id="inbox-input" type="text" placeholder="email|refresh_token|client_id|client_secret">
+      <p class="gc-helper">Format: email|refresh_token|client_id|client_secret</p>
+      <button class="btn gc-panel-btn" id="inbox-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Get Inbox Message</button>
       <div id="inbox-out"></div>
     </div>
   </div>
 </div></main>
 <div id="app-footer"></div>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>
