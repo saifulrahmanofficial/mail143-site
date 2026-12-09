@@ -1047,10 +1047,10 @@ if(PAGE==='gmail-codes'){
           : '<div class="alert red">No code found for this address. Codes appear here for addresses from your completed Gmail orders.</div>';
       };
       function showView(){
-        const map={'#get-inbox':'tool-inbox'};
+        const map={'#gmail-code':'tool-gmail'};
         const t=map[location.hash];
         document.getElementById('gc-main').style.display=t?'none':'block';
-        ['tool-inbox'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(t===id)?'block':'none'; });
+        ['tool-gmail'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(t===id)?'block':'none'; });
       }
       window.addEventListener('hashchange',showView); showView();
       document.querySelectorAll('.gc-back').forEach(a=>a.onclick=e=>{ e.preventDefault(); history.pushState(null,'','gmail-codes.html'); showView(); });
