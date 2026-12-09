@@ -1060,27 +1060,39 @@ if(PAGE==='gmail-codes'){
       document.querySelectorAll('.gc-back').forEach(a=>a.onclick=e=>{ e.preventDefault(); history.pushState(null,'','gmail-codes.html'); showView(); });
       document.getElementById('edu-btn').onclick=()=>{
         const v=document.getElementById('edu-email').value.trim();
-        document.getElementById('edu-out').innerHTML = v ? '<div class="alert amber">Edu Mail Read is not available yet — Edu inboxes are held in the seller\'s private mail system, so this reader is still being built. For Hotmail/Outlook accounts, <b>Get Inbox Message (Graph API)</b> is live.</div>' : '<div class="alert red">Enter an email address first.</div>';
+        document.getElementById('edu-out').innerHTML = v ? '<div class="alert amber">Edu Mail Read is not available yet — Edu inboxes are held in the seller\'s private mail system, so this reader is still being built. For Hotmail/Outlook accounts, <b>Get Inbox Message</b> is live.</div>' : '<div class="alert red">Enter an email address first.</div>';
       };
       document.getElementById('inbox-btn').onclick=async()=>{
         const v=document.getElementById('inbox-input').value.trim();
         const out=document.getElementById('inbox-out');
         const btn=document.getElementById('inbox-btn');
         if(!v){ out.innerHTML='<div class="alert red">Paste the account line first.</div>'; return; }
-        const modeTxt=document.getElementById('inbox-mode').value || '';
-        const apiMode = /^graph/i.test(modeTxt) ? 'graph' : 'oauth2';
+        const escX=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+        const callMode=async(m)=>{
+          const r=await fetch(SB_URL+'/functions/v1/fetch-inbox',{ method:'POST', headers:SB_H, body:JSON.stringify({ mode:m, account:v }) });
+          return r.json().catch(()=>({ ok:false, error:'Unexpected reply from the mail server.' }));
+        };
+        /* The reading method is never shown to the user (owner's rule):
+           the backend tries its methods in order, silently, and only the
+           result is displayed. */
+        const showResult=(d)=>{
+          if(d && d.ok && d.code){
+            out.innerHTML=`<div class="alert green">Latest code for this account: <b style="font-size:1.25rem">${escX(d.code)}</b>${d.from?` — from ${escX(d.from)}`:''}${d.subject?`<br><span style="font-weight:500">${escX(d.subject)}</span>`:''}</div>`;
+          } else if(d && d.ok){
+            out.innerHTML=`<div class="alert amber">${escX(d.message || 'No verification code found in the newest messages.')}</div>`;
+          } else {
+            out.innerHTML='<div class="alert red">This mail could not be read. The account may be expired or the line is invalid — please check the account line and try again.</div>';
+          }
+        };
         btn.disabled=true; const oldBtn=btn.innerHTML; btn.textContent='Fetching…';
         out.innerHTML='<div class="alert amber">Reading the inbox on the server…</div>';
         try{
-          const r=await fetch(SB_URL+'/functions/v1/fetch-inbox',{ method:'POST', headers:SB_H, body:JSON.stringify({ mode:apiMode, account:v }) });
-          const d=await r.json().catch(()=>({ ok:false, error:'Unexpected reply from the mail server.' }));
-          if(d && d.ok && d.code){
-            const escX=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-            out.innerHTML=`<div class="alert green">Latest code for this account: <b style="font-size:1.25rem">${escX(d.code)}</b>${d.from?` — from ${escX(d.from)}`:''}${d.subject?`<br><span style="font-weight:500">${escX(d.subject)}</span>`:''}</div>`;
-          } else if(d && d.ok){
-            out.innerHTML=`<div class="alert amber">${d.message || 'No verification code found in the newest messages.'}</div>`;
+          const g=await callMode('graph');
+          if(g && g.ok){
+            showResult(g);
           } else {
-            out.innerHTML=`<div class="alert red">${(d && d.error) || 'Could not fetch the inbox.'}</div>`;
+            const o=await callMode('oauth2');
+            showResult(o && o.ok ? o : g);
           }
         }catch(e){
           out.innerHTML='<div class="alert red">Could not reach the mail server. Check your connection and try again.</div>';
