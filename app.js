@@ -511,18 +511,27 @@ if(PAGE==='login'){
     await loadSettings();
     let mode='login';
     const REDIR='?redirect_to=' + encodeURIComponent(location.origin + location.pathname);
+    const msgBox=document.getElementById('auth-msg');
+    function showMsg(t, kind){
+      if(!msgBox) return;
+      const s={ error:['#fdf0f0','#f0b8b8','#b42318'], success:['#ecfdf3','#9fe8bf','#027a48'], info:['#eff6ff','#bfdbfe','#1d4ed8'] }[kind||'error'];
+      msgBox.style.cssText='display:block;background:'+s[0]+';border:1px solid '+s[1]+';color:'+s[2]+';border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:14px;line-height:1.45';
+      msgBox.textContent=t;
+      msgBox.scrollIntoView({ block:'nearest', behavior:'smooth' });
+    }
+    function hideMsg(){ if(msgBox) msgBox.style.display='none'; }
     const sw=document.getElementById('auth-switch'), title=document.getElementById('auth-title'), sub=document.getElementById('auth-sub'), btn=document.getElementById('auth-btn');
-    function setMode(m){ mode=m; title.textContent = m==='login' ? 'Sign In' : 'Create Account'; sub.textContent = m==='login' ? 'Welcome back. Enter your details to continue.' : 'It only takes a moment to get started.'; btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 512 512" fill="currentColor" style="vertical-align:-3px;margin-right:.45rem"><path d="M352 96h64c17.7 0 32 14.3 32 32V384c0 17.7-14.3 32-32 32h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h64c53 0 96-43 96-96V128c0-53-43-96-96-96h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32zM105.5 201.5c-12.4 12.4-12.4 32.6 0 45l48 48c12.4 12.4 32.6 12.4 45 0s12.4-32.6 0-45L176 256h161c17.7 0 32-14.3 32-32s-14.3-32-32-32H176l22.5-22.5c12.4-12.4 12.4-32.6 0-45s-32.6-12.4-45 0l-48 48z"/></svg>' + (m==='login' ? 'Sign In' : 'Create Account'); sw.innerHTML = m==='login' ? `Don't have an account? <a href="#" id="sw-link">Create one</a>` : `Already registered? <a href="#" id="sw-link">Sign in</a>`; document.getElementById('sw-link').onclick=e=>{e.preventDefault(); setMode(mode==='login'?'register':'login');}; const reg = m==='register'; const cw=document.getElementById('auth-confirm-wrap'), rw=document.getElementById('auth-ref-wrap'), fw=document.getElementById('auth-forgot'); if(cw) cw.style.display = reg?'':'none'; if(rw) rw.style.display = reg?'':'none'; if(fw) fw.style.display = reg?'none':''; document.title = (reg?'Create Account':'Sign In')+' · '+SITE_NAME; }
+    function setMode(m){ mode=m; title.textContent = m==='login' ? 'Sign In' : 'Create Account'; sub.textContent = m==='login' ? 'Welcome back. Enter your details to continue.' : 'It only takes a moment to get started.'; btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 512 512" fill="currentColor" style="vertical-align:-3px;margin-right:.45rem"><path d="M352 96h64c17.7 0 32 14.3 32 32V384c0 17.7-14.3 32-32 32h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h64c53 0 96-43 96-96V128c0-53-43-96-96-96h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32zM105.5 201.5c-12.4 12.4-12.4 32.6 0 45l48 48c12.4 12.4 32.6 12.4 45 0s12.4-32.6 0-45L176 256h161c17.7 0 32-14.3 32-32s-14.3-32-32-32H176l22.5-22.5c12.4-12.4 12.4-32.6 0-45s-32.6-12.4-45 0l-48 48z"/></svg>' + (m==='login' ? 'Sign In' : 'Create Account'); sw.innerHTML = m==='login' ? `Don't have an account? <a href="#" id="sw-link">Create one</a>` : `Already registered? <a href="#" id="sw-link">Sign in</a>`; document.getElementById('sw-link').onclick=e=>{e.preventDefault(); setMode(mode==='login'?'register':'login');}; hideMsg(); const rsw=document.getElementById('auth-resend-wrap'); if(rsw) rsw.style.display='none'; const reg = m==='register'; const cw=document.getElementById('auth-confirm-wrap'), rw=document.getElementById('auth-ref-wrap'), fw=document.getElementById('auth-forgot'); if(cw) cw.style.display = reg?'':'none'; if(rw) rw.style.display = reg?'':'none'; if(fw) fw.style.display = reg?'none':''; document.title = (reg?'Create Account':'Sign In')+' · '+SITE_NAME; }
     setMode(new URLSearchParams(location.search).get('mode')==='register' ? 'register' : 'login');
     /* ----- forgot password: email a recovery link ----- */
     const fg=document.getElementById('auth-forgot');
     if(fg){ fg.removeAttribute('onclick'); fg.addEventListener('click', async e=>{
       e.preventDefault();
       const em=document.getElementById('auth-email').value.trim();
-      if(!em){ alert('Enter your email address above first, then tap Forgot.'); return; }
+      if(!em){ showMsg('Enter your email address above first, then tap Forgot.', 'error'); return; }
       const res=await authReq('recover' + REDIR, { email: em });
-      if(res.ok) alert('If an account exists for ' + em + ', a password-reset link has been emailed. Open that link to set a new password.');
-      else alert('Could not send the reset email. Please try again later.');
+      if(res.ok) showMsg('If an account exists for ' + em + ', a password-reset link has been emailed. Open that link to set a new password.', 'success');
+      else showMsg('Could not send the reset email. Please try again later.', 'error');
     }); }
     /* ----- recovery landing: arrived here from the reset email link ----- */
     const _h=new URLSearchParams(location.hash.slice(1));
@@ -536,12 +545,12 @@ if(PAGE==='login'){
       document.getElementById('auth-form').addEventListener('submit', async e=>{
         e.preventDefault();
         const p1=document.getElementById('auth-pass').value, p2=document.getElementById('auth-pass2').value;
-        if(p1.length<6){ alert('Password must be at least 6 characters.'); return; }
-        if(p1!==p2){ alert('Passwords do not match.'); return; }
+        if(p1.length<6){ showMsg('Password must be at least 6 characters.', 'error'); return; }
+        if(p1!==p2){ showMsg('Passwords do not match.', 'error'); return; }
         btn.disabled=true; btn.textContent='Please wait…';
         const res=await authReq('user', { password: p1 }, rtok, 'PUT');
-        if(res.ok){ alert('Password updated. Please sign in with your new password.'); location.href='login.html'; }
-        else { alert('This reset link has expired. Please request a new one.'); btn.disabled=false; btn.textContent='Set New Password'; }
+        if(res.ok){ showMsg('Password updated. Please sign in with your new password.', 'success'); setTimeout(()=>{ location.href='login.html'; }, 1500); }
+        else { showMsg('This reset link has expired. Please request a new one.', 'error'); btn.disabled=false; btn.textContent='Set New Password'; }
       });
       return;
     }
@@ -569,6 +578,7 @@ if(PAGE==='login'){
       const pf=document.getElementById('auth-pass').closest('.field'); if(pf) pf.style.display='none';
       document.getElementById('auth-confirm-wrap').style.display='none';
       document.getElementById('auth-code-wrap').style.display='none';
+      const rsw=document.getElementById('auth-resend-wrap'); if(rsw) rsw.style.display='';
       sw.innerHTML='';
       btn.disabled=false; btn.textContent='Go to Sign In';
     }
@@ -577,15 +587,17 @@ if(PAGE==='login'){
       e.preventDefault();
       if(!verifyEmail) return;
       const r=await authReq('resend' + REDIR, { type:'signup', email:verifyEmail });
-      alert(r.ok ? 'A new verification email has been sent to ' + verifyEmail + '.' : 'Could not resend the email. Please wait a moment and try again.');
+      if(r.ok) showMsg('A new verification email has been sent to ' + verifyEmail + '.', 'success');
+      else showMsg('Could not resend the email. Please wait a moment and try again.', 'error');
     });
     document.getElementById('auth-form').addEventListener('submit', async e=>{
       e.preventDefault();
       const email=document.getElementById('auth-email').value.trim();
       const pass=document.getElementById('auth-pass').value;
-      if(!email || !pass){ alert('Enter your email and password.'); return; }
+      if(!email || !pass){ showMsg('Enter your email and password.', 'error'); return; }
+      hideMsg();
       btn.disabled = true; btn.textContent = 'Please wait…';
-      const fail=m=>{ alert(m); btn.disabled=false; btn.textContent = mode==='login' ? 'Sign In' : 'Create Account'; };
+      const fail=m=>{ showMsg(m, 'error'); btn.disabled=false; btn.textContent = mode==='login' ? 'Sign In' : 'Create Account'; };
       const adopt=(d)=>{ AUTH = { email:email, access_token:d.access_token, refresh_token:d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }; saveAuth(); S.user = { email:email }; };
       const errMsg=d=> (d && (d.msg || d.message || d.error_description || d.error)) || 'Something went wrong. Please try again.';
       if(verifyEmail){
@@ -598,14 +610,15 @@ if(PAGE==='login'){
         if(pass.length<6){ fail('Password must be at least 6 characters.'); return; }
         if(pass!==p2){ fail('Passwords do not match.'); return; }
         const res=await authReq('signup' + REDIR, { email:email, password:pass });
-        if(!res.ok){ fail(errMsg(res.data)); return; }
+        if(!res.ok){ const m=errMsg(res.data); fail(/already.*(registered|exists)/i.test(m) ? 'An account with this email already exists. Please sign in instead.' : m); return; }
         if(res.data && res.data.access_token){ adopt(res.data); }
         else { showVerify(email); return; }
       } else {
         const res=await authReq('token?grant_type=password', { email:email, password:pass });
         if(!res.ok || !res.data || !res.data.access_token){
           const m=errMsg(res.data);
-          if(/not confirmed/i.test(m)){ await authReq('resend' + REDIR, { type:'signup', email:email }); showVerify(email); alert('Your email is not verified yet. We sent a new verification email to ' + email + '.'); }
+          if(/not confirmed/i.test(m)){ await authReq('resend' + REDIR, { type:'signup', email:email }); showVerify(email); showMsg('Your email is not verified yet. We sent a new verification email to ' + email + ' — click the link in it to activate your account.', 'info'); }
+          else if(/invalid login credentials/i.test(m)) fail('No account was found for this email, or the password does not match. Please check your email and password and try again — or create an account if you are new.');
           else fail(m);
           return;
         }
