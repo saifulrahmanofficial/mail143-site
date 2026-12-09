@@ -565,6 +565,17 @@ body[data-page="product"] #buy-btn:disabled{opacity:.55}
 .mi-price{font-size:14px;font-weight:700;color:#111827;flex:none}
 .more-empty{grid-column:1/-1}
 
+/* ---------- Static pages — MEASURED structure from original hotmail143 ---------- */
+.static-wrap{max-width:784px;margin:0 auto}
+.static-card{padding:32px;border-radius:12px}
+.static-h1{font-size:24px;font-weight:700;color:#1f2937;margin:0 0 14px}
+.static-h2{font-size:17px;font-weight:700;color:#1f2937;margin:24px 0 8px}
+.static-card p{font-size:15px;color:#374151;line-height:1.6;margin:0 0 6px}
+.static-list{font-size:15px;color:#374151;line-height:1.6;margin:0 0 6px;padding-left:22px}
+.static-list li{margin:4px 0}
+.static-updated{border-top:1px solid #e5e7eb;margin-top:26px;padding-top:14px;font-size:13px;color:#9ca3af}
+@media (max-width:620px){ .static-card{padding:24px 20px} }
+
 /* ---------- My Accounts — MEASURED from original hotmail143 ---------- */
 .acc-sub{font-size:14px;color:#6b7280;margin:0}
 .acc-chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
