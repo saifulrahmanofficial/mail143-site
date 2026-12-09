@@ -18,14 +18,72 @@ const DEMO_KEY = 'mailipstore_demo_v3';
 let SITE_NAME = 'Mail & IP Store';
 let SUPPORT_TG = 'https://t.me/mailipstoreofficialssaport_bot';
 
-/* ---------------- Supabase REST helpers ---------------- */
+/* ---------------- Supabase REST helpers ----------------
+   Requests carry the signed-in user's token when there is a
+   real Auth session, otherwise the public anon key. On the
+   admin page, once the password gate unlocks, requests are
+   routed through the admin-api Edge Function, which checks
+   the admin token and acts with full database rights. */
 const SB_H = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+let AUTH = null; /* { email, access_token, refresh_token, expires_at } */
+try{ const s = JSON.parse(localStorage.getItem(SESSION_KEY)); if(s && s.email && s.access_token) AUTH = s; }catch(e){}
+let ADM_TOKEN = null; /* admin-api token — memory only, set by the admin gate */
+function saveAuth(){
+  try{
+    if(AUTH) localStorage.setItem(SESSION_KEY, JSON.stringify(AUTH));
+    else localStorage.removeItem(SESSION_KEY);
+  }catch(e){}
+}
+async function authReq(path, body, token, method){
+  try{
+    const r = await fetch(SB_URL + '/auth/v1/' + path, {
+      method: method || (body ? 'POST' : 'GET'),
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + (token || SB_KEY), 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const t = await r.text();
+    return { ok: r.ok, status: r.status, data: t ? JSON.parse(t) : null };
+  }catch(e){ return { ok:false, status:0, data:null }; }
+}
+let _refreshing = null;
+async function ensureToken(){
+  if(!AUTH) return null;
+  if(AUTH.expires_at && Date.now() < AUTH.expires_at - 30000) return AUTH.access_token;
+  if(!AUTH.refresh_token) return AUTH.access_token;
+  if(!_refreshing){
+    _refreshing = authReq('token?grant_type=refresh_token', { refresh_token: AUTH.refresh_token }).then(res=>{
+      _refreshing = null;
+      if(res.ok && res.data && res.data.access_token){
+        AUTH = { email: AUTH.email, access_token: res.data.access_token, refresh_token: res.data.refresh_token || AUTH.refresh_token, expires_at: Date.now() + (res.data.expires_in || 3600) * 1000 };
+        saveAuth();
+        return AUTH.access_token;
+      }
+      AUTH = null; saveAuth(); S.user = null;
+      return null;
+    });
+  }
+  return _refreshing;
+}
 async function sbReq(path, opts){
   opts = opts || {};
+  const method = opts.method || 'GET';
+  if(ADM_TOKEN){
+    try{
+      const r = await fetch(SB_URL + '/functions/v1/admin-api', {
+        method: 'POST',
+        headers: SB_H,
+        body: JSON.stringify({ action:'rest', token: ADM_TOKEN, path: path, method: method, body: opts.body, prefer: (opts.headers && opts.headers.Prefer) || '' })
+      });
+      if(!r.ok) return null;
+      const t = await r.text();
+      return t ? JSON.parse(t) : null;
+    }catch(e){ return null; }
+  }
+  const tok = await ensureToken();
   try{
     const r = await fetch(SB_URL + '/rest/v1/' + path, {
-      method: opts.method || 'GET',
-      headers: Object.assign({}, SB_H, opts.headers || {}),
+      method: method,
+      headers: Object.assign({}, { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + (tok || SB_KEY), 'Content-Type': 'application/json' }, opts.headers || {}),
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
     });
     if(!r.ok) return null;
@@ -213,8 +271,7 @@ function loadDemo(){
   return d;
 }
 function readSession(){
-  try{ const s = JSON.parse(localStorage.getItem(SESSION_KEY)); if(s && s.email) return { email:s.email }; }catch(e){}
-  return null;
+  return AUTH ? { email: AUTH.email } : null;
 }
 let S = Object.assign({
   user: readSession(),
@@ -224,8 +281,11 @@ let S = Object.assign({
 }, loadDemo());
 function save(){ try{ const d = {}; ['coins','codeHistory','gcAddresses','icloud','referrals','refCode','apiKey'].forEach(k => d[k] = S[k]); localStorage.setItem(DEMO_KEY, JSON.stringify(d)); }catch(e){} }
 function setSession(email){
-  S.user = email ? { email:email } : null;
-  try{ if(email) localStorage.setItem(SESSION_KEY, JSON.stringify({email:email})); else localStorage.removeItem(SESSION_KEY); }catch(e){}
+  /* Kept for the logout callers: setSession(null) signs out for real. */
+  if(email) return;
+  const tok = AUTH && AUTH.access_token;
+  AUTH = null; saveAuth(); S.user = null;
+  if(tok) authReq('logout', {}, tok, 'POST');
 }
 function isAdmin(){ return !!(S.user && S.user.email === ADMIN_EMAIL); }
 function requireAuth(){ if(!S.user){ location.href='login.html'; return false; } return true; }
@@ -309,14 +369,13 @@ function renderChrome(active){
         <div class="acct-menu" id="acct-menu">
           <a href="profile.html">Profile</a>
           <a href="deposit-history.html">Deposit History</a>
-          <a href="referrals.html">Referrals</a>
           <a href="transactions.html">Transactions</a>
           <a href="#" id="logout-link">Logout</a>
         </div>
       </div>
     </div></div>
     <nav class="iconnav"><div class="iconnav-inner">
-      ${[['dashboard.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span> Dashboard'],['deposit.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span> Deposit'],['orders.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> Orders'],['gmail-codes.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span> Gmail Codes'],['transactions.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg></span> Transactions'],['referrals.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg></span> Referrals']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
+      ${[['dashboard.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span> Dashboard'],['deposit.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span> Deposit'],['orders.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> Orders'],['gmail-codes.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span> Gmail Codes'],['transactions.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg></span> Transactions']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
     </div></nav>
     <nav class="mnav">
       ${[['dashboard.html','Home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['gmail-codes.html','Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
@@ -324,7 +383,7 @@ function renderChrome(active){
     <div class="mmenu" id="mmenu">
       <div class="mm-email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.6" r="3.4"/><path d="M5.6 19.4c1.2-3 3.6-4.5 6.4-4.5s5.2 1.5 6.4 4.5"/></svg><span>${S.user ? S.user.email : ''}</span></div>
       <div class="mm-grid">
-      ${[['dashboard.html','Dashboard','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['gmail-codes.html','Gmail Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>'],['transactions.html','Transactions','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>'],['referrals.html','Referrals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg>'],['accounts.html','My Accounts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8\" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>'],['deposit-history.html','Deposit History','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2.3-2.3M12 7.5V12l3 2"/></svg>'],['profile.html','Profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.8 20.2c.9-3.1 3.3-4.7 6.2-4.7 1.2 0 2.3.3 3.2.8"/><circle cx="17.8" cy="17.8" r="3.2"/><path d="M17.8 15.9v1.9l1.4 1"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
+      ${[['dashboard.html','Dashboard','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['gmail-codes.html','Gmail Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>'],['transactions.html','Transactions','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>'],['accounts.html','My Accounts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8\" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>'],['deposit-history.html','Deposit History','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2.3-2.3M12 7.5V12l3 2"/></svg>'],['profile.html','Profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.8 20.2c.9-3.1 3.3-4.7 6.2-4.7 1.2 0 2.3.3 3.2.8"/><circle cx="17.8" cy="17.8" r="3.2"/><path d="M17.8 15.9v1.9l1.4 1"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
       </div>
       <button class="mm-logout" id="mmenu-logout"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Logout</button>
     </div>`;
@@ -453,16 +512,111 @@ if(PAGE==='login'){
     let mode='login';
     const sw=document.getElementById('auth-switch'), title=document.getElementById('auth-title'), sub=document.getElementById('auth-sub'), btn=document.getElementById('auth-btn');
     function setMode(m){ mode=m; title.textContent = m==='login' ? 'Sign In' : 'Create Account'; sub.textContent = m==='login' ? 'Welcome back. Enter your details to continue.' : 'It only takes a moment to get started.'; btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 512 512" fill="currentColor" style="vertical-align:-3px;margin-right:.45rem"><path d="M352 96h64c17.7 0 32 14.3 32 32V384c0 17.7-14.3 32-32 32h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h64c53 0 96-43 96-96V128c0-53-43-96-96-96h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32zM105.5 201.5c-12.4 12.4-12.4 32.6 0 45l48 48c12.4 12.4 32.6 12.4 45 0s12.4-32.6 0-45L176 256h161c17.7 0 32-14.3 32-32s-14.3-32-32-32H176l22.5-22.5c12.4-12.4 12.4-32.6 0-45s-32.6-12.4-45 0l-48 48z"/></svg>' + (m==='login' ? 'Sign In' : 'Create Account'); sw.innerHTML = m==='login' ? `Don't have an account? <a href="#" id="sw-link">Create one</a>` : `Already registered? <a href="#" id="sw-link">Sign in</a>`; document.getElementById('sw-link').onclick=e=>{e.preventDefault(); setMode(mode==='login'?'register':'login');}; const reg = m==='register'; const cw=document.getElementById('auth-confirm-wrap'), rw=document.getElementById('auth-ref-wrap'), fw=document.getElementById('auth-forgot'); if(cw) cw.style.display = reg?'':'none'; if(rw) rw.style.display = reg?'':'none'; if(fw) fw.style.display = reg?'none':''; document.title = (reg?'Create Account':'Sign In')+' · '+SITE_NAME; }
-    const _ref=new URLSearchParams(location.search).get('ref'); if(_ref){ const ri=document.getElementById('auth-ref'); if(ri) ri.value=_ref; }
     setMode(new URLSearchParams(location.search).get('mode')==='register' ? 'register' : 'login');
+    /* ----- forgot password: email a recovery link ----- */
+    const fg=document.getElementById('auth-forgot');
+    if(fg){ fg.removeAttribute('onclick'); fg.addEventListener('click', async e=>{
+      e.preventDefault();
+      const em=document.getElementById('auth-email').value.trim();
+      if(!em){ alert('Enter your email address above first, then tap Forgot.'); return; }
+      const res=await authReq('recover', { email: em });
+      if(res.ok) alert('If an account exists for ' + em + ', a password-reset link has been emailed. Open that link to set a new password.');
+      else alert('Could not send the reset email. Please try again later.');
+    }); }
+    /* ----- recovery landing: arrived here from the reset email link ----- */
+    const _h=new URLSearchParams(location.hash.slice(1));
+    if(_h.get('type')==='recovery' && _h.get('access_token')){
+      const rtok=_h.get('access_token');
+      title.textContent='Set New Password'; sub.textContent='Enter a new password for your account.';
+      const emWrap=document.getElementById('auth-email').closest('label'); if(emWrap) emWrap.style.display='none';
+      document.getElementById('auth-confirm-wrap').style.display='';
+      if(fg) fg.style.display='none';
+      btn.textContent='Set New Password';
+      document.getElementById('auth-form').addEventListener('submit', async e=>{
+        e.preventDefault();
+        const p1=document.getElementById('auth-pass').value, p2=document.getElementById('auth-pass2').value;
+        if(p1.length<6){ alert('Password must be at least 6 characters.'); return; }
+        if(p1!==p2){ alert('Passwords do not match.'); return; }
+        btn.disabled=true; btn.textContent='Please wait…';
+        const res=await authReq('user', { password: p1 }, rtok, 'PUT');
+        if(res.ok){ alert('Password updated. Please sign in with your new password.'); location.href='login.html'; }
+        else { alert('This reset link has expired. Please request a new one.'); btn.disabled=false; btn.textContent='Set New Password'; }
+      });
+      return;
+    }
+    /* ----- signup-link landing: arrived here from the confirmation email link ----- */
+    if(_h.get('type')==='signup' && _h.get('access_token')){
+      const at=_h.get('access_token');
+      const me=await authReq('user', null, at);
+      if(me.ok && me.data && me.data.email){
+        AUTH = { email: me.data.email, access_token: at, refresh_token: _h.get('refresh_token') || '', expires_at: Date.now() + (Number(_h.get('expires_in')) || 3600) * 1000 };
+        saveAuth(); S.user = { email: me.data.email };
+        await sbReq('app_users', { method:'POST', body:{ email: me.data.email, balance:0 }, headers:{ 'Prefer':'resolution=ignore-duplicates' } });
+        location.href='dashboard.html?welcome=1';
+        return;
+      }
+    }
+    /* ----- email verification code view (anti-fake-email: account is only
+           created once the code sent to that email is entered) ----- */
+    let verifyEmail='';
+    function showVerify(email){
+      verifyEmail=email;
+      title.textContent='Verify Your Email';
+      sub.textContent='We sent an email to ' + email + '. Click the confirmation link in it to activate your account — or, if the email shows a verification code, enter it below.';
+      const emWrap=document.getElementById('auth-email').closest('label'); if(emWrap) emWrap.style.display='none';
+      const pr=document.querySelector('.pass-row'); if(pr) pr.style.display='none';
+      const pf=document.getElementById('auth-pass').closest('.field'); if(pf) pf.style.display='none';
+      document.getElementById('auth-confirm-wrap').style.display='none';
+      document.getElementById('auth-code-wrap').style.display='';
+      sw.innerHTML='';
+      btn.disabled=false; btn.textContent='Verify & Create Account';
+    }
+    const rs=document.getElementById('auth-resend');
+    if(rs) rs.addEventListener('click', async e=>{
+      e.preventDefault();
+      if(!verifyEmail) return;
+      const r=await authReq('resend', { type:'signup', email:verifyEmail });
+      alert(r.ok ? 'A new verification code has been sent to ' + verifyEmail + '.' : 'Could not resend the code. Please wait a moment and try again.');
+    });
     document.getElementById('auth-form').addEventListener('submit', async e=>{
       e.preventDefault();
-      if(mode==='register'){ const p1=document.getElementById('auth-pass').value, p2=document.getElementById('auth-pass2').value; if(p1!==p2){ alert('Passwords do not match.'); return; } }
-      const email=document.getElementById('auth-email').value.trim()||'demo@example.com';
+      const email=document.getElementById('auth-email').value.trim();
+      const pass=document.getElementById('auth-pass').value;
+      if(!email || !pass){ alert('Enter your email and password.'); return; }
       btn.disabled = true; btn.textContent = 'Please wait…';
-      /* upsert the app_users row (insert only — never resets an existing balance) */
+      const fail=m=>{ alert(m); btn.disabled=false; btn.textContent = mode==='login' ? 'Sign In' : 'Create Account'; };
+      const adopt=(d)=>{ AUTH = { email:email, access_token:d.access_token, refresh_token:d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }; saveAuth(); S.user = { email:email }; };
+      const errMsg=d=> (d && (d.msg || d.message || d.error_description || d.error)) || 'Something went wrong. Please try again.';
+      if(verifyEmail){
+        const code=document.getElementById('auth-code').value.trim();
+        if(!code){ alert('Enter the verification code from your email.'); btn.disabled=false; btn.textContent='Verify & Create Account'; return; }
+        const v=await authReq('verify', { type:'signup', email:verifyEmail, token:code });
+        if(!v.ok || !v.data || !v.data.access_token){ fail(errMsg(v.data)); return; }
+        adopt(v.data);
+        await sbReq('app_users', { method:'POST', body:{ email:verifyEmail, balance:0 }, headers:{ 'Prefer':'resolution=ignore-duplicates' } });
+        location.href='dashboard.html?welcome=1';
+        return;
+      }
+      if(mode==='register'){
+        const p2=document.getElementById('auth-pass2').value;
+        if(pass.length<6){ fail('Password must be at least 6 characters.'); return; }
+        if(pass!==p2){ fail('Passwords do not match.'); return; }
+        const res=await authReq('signup', { email:email, password:pass });
+        if(!res.ok){ fail(errMsg(res.data)); return; }
+        if(res.data && res.data.access_token){ adopt(res.data); }
+        else { showVerify(email); return; }
+      } else {
+        const res=await authReq('token?grant_type=password', { email:email, password:pass });
+        if(!res.ok || !res.data || !res.data.access_token){
+          const m=errMsg(res.data);
+          if(/not confirmed/i.test(m)){ await authReq('resend', { type:'signup', email:email }); showVerify(email); alert('Your email is not verified yet. We sent a new verification code to ' + email + '.'); }
+          else fail(m);
+          return;
+        }
+        adopt(res.data);
+      }
+      /* ensure the app_users row exists (insert only — never resets an existing balance) */
       await sbReq('app_users', { method:'POST', body:{ email:email, balance:0 }, headers:{ 'Prefer':'resolution=ignore-duplicates' } });
-      setSession(email);
       location.href='dashboard.html?welcome=1';
     });
   })();
@@ -1142,47 +1296,6 @@ if(PAGE==='transactions'){
   }
 }
 
-if(PAGE==='referrals'){
-  if(requireAuth()){
-    (async()=>{
-      showLoading();
-      await Promise.all([loadSettings(), loadUserData()]);
-      renderChrome('referrals.html');
-      // Stable per-user 8-character referral code derived from the email.
-      let h=0; const em=S.user.email.toLowerCase();
-      for(let i=0;i<em.length;i++){ h=(h*31 + em.charCodeAt(i))>>>0; }
-      const code=(h.toString(36).toUpperCase() + 'ABCDEFGH').replace(/[^A-Z0-9]/g,'').slice(0,8).padEnd(8,'0');
-      const link=location.origin+location.pathname.replace('referrals.html','login.html')+'?mode=register&ref='+code;
-      document.getElementById('ref-link').value=link;
-      document.getElementById('ref-code').textContent=code;
-      const copyBtn=document.getElementById('ref-copy');
-      copyBtn.onclick=()=>{
-        copyText(link,'Referral link copied');
-        const inp=document.getElementById('ref-link'); inp.focus(); inp.select();
-        const txt=document.getElementById('ref-copy-txt'); txt.textContent='✓ Copied';
-        setTimeout(()=>{ txt.textContent='Copy'; },1600);
-      };
-      const refs=S.referrals||[];
-      const completed=refs.filter(r=>r.completed || Number(r.earned)>0).length;
-      document.getElementById('ref-invited').textContent=refs.length;
-      document.getElementById('ref-completed').textContent=completed;
-      document.getElementById('ref-pending').textContent=refs.length-completed;
-      const coins=Number(S.coins)||0;
-      document.getElementById('ref-coins').textContent=coins.toFixed(2);
-      document.getElementById('ref-coins2').textContent=coins.toFixed(2);
-      if(coins>0){
-        document.getElementById('ref-convert-note').style.display='none';
-        const cb=document.getElementById('ref-convert'); cb.style.display='inline-block';
-        cb.onclick=()=>{ S.balance=Math.round((S.balance+coins)*100)/100; S.coins=0; save(); renderChrome('referrals.html'); document.getElementById('ref-coins').textContent='0.00'; document.getElementById('ref-coins2').textContent='0.00'; cb.style.display='none'; document.getElementById('ref-convert-note').style.display='block'; toast('Coins converted to balance (demo)'); };
-      }
-      if(refs.length){
-        document.getElementById('ref-people').innerHTML=refs.map(r=>`<div class="ref-person"><span><b>${r.name||r.email}</b><br><span class="muted small">${r.email} · Joined ${r.joined||''}</span></span><span class="badge ${(r.completed||Number(r.earned)>0)?'green':'amber'}">${(r.completed||Number(r.earned)>0)?'Completed':'Pending'}</span></div>`).join('');
-      }
-      hideLoading();
-    })();
-  }
-}
-
 if(PAGE==='profile'){
   if(requireAuth()){
     (async()=>{
@@ -1198,11 +1311,16 @@ if(PAGE==='profile'){
       set('pf-r-balance',fmt(S.balance)); set('pf-r-coins',coins.toFixed(2));
       set('pf-a-orders',S.orders.length); set('pf-a-spent',fmt(totalSpent)); set('pf-a-dep',fmt(totalDep));
       set('pf-a-owned',owned.toLocaleString('en-US')); set('pf-a-tx',S.transactions.length);
-      document.getElementById('pf-pass-form').addEventListener('submit',e=>{
+      document.getElementById('pf-pass-form').addEventListener('submit',async e=>{
         e.preventDefault();
         const n=document.getElementById('pf-new').value, c=document.getElementById('pf-conf').value;
+        if(n.length<6){ toast('Password must be at least 6 characters'); return; }
         if(n!==c){ toast('New passwords do not match'); return; }
-        toast('Password updated (demo)'); e.target.reset();
+        const tok=await ensureToken();
+        if(!tok){ toast('Please sign in again'); return; }
+        const res=await authReq('user', { password:n }, tok, 'PUT');
+        if(res.ok){ toast('Password updated'); e.target.reset(); }
+        else toast('Could not update the password — please sign in again');
       });
       function drawApi(){
         const body=document.getElementById('pf-api-body');
@@ -1386,16 +1504,17 @@ if(PAGE==='admin'){
         document.querySelectorAll('[data-uadj]').forEach(b=>b.onclick=async()=>{ const i=+b.dataset.uadj; const inp=document.querySelector('[data-uinput="'+i+'"]'); const d=parseFloat(inp&&inp.value)||0; if(!d){ toast('Enter a +/− amount first'); return; } const u=ADM.users[i]; const nb=Math.round(((Number(u.balance)||0)+d)*100)/100; await sbPatch('app_users','email=eq.'+enc(u.email),{balance:nb}); u.balance=nb; if(S.user&&u.email===S.user.email){ S.balance=nb; renderAdminChrome(); } renderUsers(); renderAdminStats(); toast('Balance updated for '+u.email); });
       }
       /* ----- settings ----- */
-      function fillSettings(){ document.getElementById('set-name').value=SETTINGS.site_name||''; document.getElementById('set-tg').value=SETTINGS.support_telegram||''; document.getElementById('set-banner').value=SETTINGS.banner_title||''; document.getElementById('set-bannersub').value=SETTINGS.banner_small||''; document.getElementById('set-pass').value=SETTINGS.admin_pass||''; }
+      function fillSettings(){ document.getElementById('set-name').value=SETTINGS.site_name||''; document.getElementById('set-tg').value=SETTINGS.support_telegram||''; document.getElementById('set-banner').value=SETTINGS.banner_title||''; document.getElementById('set-bannersub').value=SETTINGS.banner_small||''; sbOne('private_settings','key=eq.admin_pass&select=*').then(r=>{ const f=document.getElementById('set-pass'); if(f) f.value = r ? (r.value||'') : ''; }); }
       document.getElementById('set-save').onclick=async()=>{
         const body={
           site_name: document.getElementById('set-name').value.trim() || SETTINGS.site_name,
           support_telegram: document.getElementById('set-tg').value.trim(),
           banner_title: document.getElementById('set-banner').value,
-          banner_small: document.getElementById('set-bannersub').value,
-          admin_pass: document.getElementById('set-pass').value.trim()
+          banner_small: document.getElementById('set-bannersub').value
         };
         await sbPatch('settings', 'id=eq.1', body);
+        const newPass=document.getElementById('set-pass').value.trim();
+        if(newPass) await sbReq('private_settings', { method:'POST', body:{ key:'admin_pass', value:newPass }, headers:{ 'Prefer':'resolution=merge-duplicates' } });
         SETTINGS = Object.assign({}, SETTINGS, body);
         applySettings(); renderAdminChrome(); document.title='Admin Panel · '+SITE_NAME; toast('Settings saved — storefront updated');
       };
@@ -1411,11 +1530,15 @@ if(PAGE==='admin'){
       {
         hideLoading();
         const passInp=document.getElementById('adm-pass'), passErr=document.getElementById('adm-pass-err');
-        const tryEnter=()=>{
-          const stored=String(SETTINGS.admin_pass||'');
-          const ok=!!stored && passInp.value===stored;
-          if(ok){ passErr.style.display='none'; unlockAdmin(); }
-          else { passErr.style.display=''; passInp.value=''; passInp.focus(); }
+        const tryEnter=async()=>{
+          const pw=passInp.value;
+          if(!pw){ passErr.style.display=''; return; }
+          try{
+            const r=await fetch(SB_URL + '/functions/v1/admin-api', { method:'POST', headers: SB_H, body: JSON.stringify({ action:'login', password: pw }) });
+            const d=r.ok ? await r.json() : null;
+            if(d && d.token){ ADM_TOKEN=d.token; passErr.style.display='none'; unlockAdmin(); }
+            else { passErr.style.display=''; passInp.value=''; passInp.focus(); }
+          }catch(e){ passErr.style.display=''; }
         };
         document.getElementById('adm-enter').onclick=tryEnter;
         passInp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); tryEnter(); } });
