@@ -1076,7 +1076,7 @@ if(PAGE==='profile'){
 }
 
 if(PAGE==='admin'){
-  if(requireAuth()){
+  {
     (async()=>{
       showLoading();
       await Promise.all([loadSettings(), loadCatalogue(), loadMethods()]);
