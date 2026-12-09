@@ -625,3 +625,9 @@ img{max-width:100%}
   .topbar-inner{padding:0 .55rem;gap:.35rem}
   .logo-img{width:28px;height:28px}
 }
+
+/* Admin password gate (/admin) */
+#adm-gate h3{margin:.7rem 0 .2rem}
+#adm-gate input{margin:.8rem 0 .2rem;text-align:center}
+#adm-gate .btn{margin-top:.7rem}
+#adm-pass-err{margin:.3rem 0 0}

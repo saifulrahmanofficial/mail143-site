@@ -4,8 +4,17 @@
 <body data-page="admin">
 <div id="app-header"></div>
 <main><div class="container">
+  <div id="adm-gate" class="card" style="max-width:420px;margin:2.5rem auto;text-align:center">
+    <img src="assets/logo.webp" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">
+    <h3>Admin Panel</h3>
+    <p class="muted">Enter the admin password to continue.</p>
+    <input id="adm-pass" type="password" placeholder="Admin password">
+    <p id="adm-pass-err" class="small" style="color:#DC2626;display:none">Wrong password. Try again.</p>
+    <button id="adm-enter" class="btn" style="width:100%">Enter Admin Panel</button>
+  </div>
+  <div id="adm-wrap" style="display:none">
   <h2 class="page-title" style="margin:.4rem 0 .2rem">Admin Panel</h2>
-  <p class="muted" style="margin-bottom:1rem">Demo admin — everything here is saved in this browser and updates the live storefront instantly. Categories, products, stock, payment methods and settings below are the same data the shop renders.</p>
+  <p class="muted" style="margin-bottom:1rem">Everything here is saved to the store database and updates the live storefront instantly.</p>
   <div class="tabs" id="adm-tabs">
     <button class="tab active" data-sec="dashboard">Dashboard</button>
     <button class="tab" data-sec="categories">Categories</button>
@@ -117,12 +126,14 @@
       <div class="adm-form">
         <label>Site name<input id="set-name" type="text"></label>
         <label>Support Telegram (@handle or link)<input id="set-tg" type="text" placeholder="@H143CARE"></label>
+        <label>Admin password<input id="set-pass" type="text" placeholder="Password for /admin"></label>
       </div>
       <label class="small muted" style="font-weight:600">Announcement banner (dashboard headline)<input id="set-banner" type="text" style="margin-top:.3rem"></label>
       <label class="small muted" style="font-weight:600;display:block;margin-top:.6rem">Banner sub-text<input id="set-bannersub" type="text" style="margin-top:.3rem"></label>
       <button class="btn" id="set-save" style="margin-top:.9rem">Save Settings</button>
     </div>
   </section>
+  </div>
 </div></main>
 <div id="app-footer"></div>
 <script src="app.js"></script>

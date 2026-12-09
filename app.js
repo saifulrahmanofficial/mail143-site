@@ -303,7 +303,6 @@ function renderChrome(active){
           <a href="deposit-history.html">Deposit History</a>
           <a href="referrals.html">Referrals</a>
           <a href="transactions.html">Transactions</a>
-          ${isAdmin() ? '<a href="admin.html">Admin Panel</a>' : ''}
           <a href="#" id="logout-link">Logout</a>
         </div>
       </div>
@@ -318,7 +317,6 @@ function renderChrome(active){
       <div class="mm-email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.6" r="3.4"/><path d="M5.6 19.4c1.2-3 3.6-4.5 6.4-4.5s5.2 1.5 6.4 4.5"/></svg><span>${S.user ? S.user.email : ''}</span></div>
       <div class="mm-grid">
       ${[['dashboard.html','Dashboard','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['otp.html','OTP Numbers','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.8 10.8h6.4M8.8 13.6h4"/></svg>'],['gmail-codes.html','Gmail Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>'],['icloud.html','iCloud Mail','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.6zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg>'],['transactions.html','Transactions','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>'],['referrals.html','Referrals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg>'],['accounts.html','My Accounts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8\" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>'],['deposit-history.html','Deposit History','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2.3-2.3M12 7.5V12l3 2"/></svg>'],['profile.html','Profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.8 20.2c.9-3.1 3.3-4.7 6.2-4.7 1.2 0 2.3.3 3.2.8"/><circle cx="17.8" cy="17.8" r="3.2"/><path d="M17.8 15.9v1.9l1.4 1"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
-      ${isAdmin() ? '<a href="admin.html">🛠<span>Admin Panel</span></a>' : ''}
       </div>
       <button class="mm-logout" id="mmenu-logout"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Logout</button>
     </div>`;
@@ -355,7 +353,7 @@ function renderChrome(active){
   if(ftr){
     ftr.innerHTML = `<footer><div class="container">
       <span>© 2026 ${SITE_NAME}. All rights reserved.</span><div class="spacer" style="flex:1"></div>
-      <a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a>${isAdmin() ? '<a href="admin.html">Admin Panel</a>' : ''}<a href="${SUPPORT_TG}" target="_blank" rel="noopener">Support</a>
+      <a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="${SUPPORT_TG}" target="_blank" rel="noopener">Support</a>
     </div></footer>
     <a class="tg-float" href="${SUPPORT_TG}" target="_blank" rel="noopener" title="Telegram Support"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.4 18.8 19c-.23 1.03-.84 1.28-1.7.8l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.95.46l.34-4.87 8.86-8c.39-.34-.08-.53-.6-.19L6.6 13.1 1.88 11.63c-1.03-.32-1.05-1.03.21-1.52l18.43-7.1c.85-.32 1.6.19 1.38 1.39z"/></svg></a>`;
   }
@@ -1062,8 +1060,7 @@ if(PAGE==='profile'){
 
 if(PAGE==='admin'){
   if(requireAuth()){
-    if(!isAdmin()){ location.href='dashboard.html'; }
-    else (async()=>{
+    (async()=>{
       showLoading();
       await Promise.all([loadSettings(), loadCatalogue(), loadMethods()]);
       renderChrome('');
@@ -1227,21 +1224,42 @@ if(PAGE==='admin'){
         document.querySelectorAll('[data-uadj]').forEach(b=>b.onclick=async()=>{ const i=+b.dataset.uadj; const inp=document.querySelector('[data-uinput="'+i+'"]'); const d=parseFloat(inp&&inp.value)||0; if(!d){ toast('Enter a +/− amount first'); return; } const u=ADM.users[i]; const nb=Math.round(((Number(u.balance)||0)+d)*100)/100; await sbPatch('app_users','email=eq.'+enc(u.email),{balance:nb}); u.balance=nb; if(S.user&&u.email===S.user.email){ S.balance=nb; renderChrome(''); } renderUsers(); renderAdminStats(); toast('Balance updated for '+u.email); });
       }
       /* ----- settings ----- */
-      function fillSettings(){ document.getElementById('set-name').value=SETTINGS.site_name||''; document.getElementById('set-tg').value=SETTINGS.support_telegram||''; document.getElementById('set-banner').value=SETTINGS.banner_title||''; document.getElementById('set-bannersub').value=SETTINGS.banner_small||''; }
+      function fillSettings(){ document.getElementById('set-name').value=SETTINGS.site_name||''; document.getElementById('set-tg').value=SETTINGS.support_telegram||''; document.getElementById('set-banner').value=SETTINGS.banner_title||''; document.getElementById('set-bannersub').value=SETTINGS.banner_small||''; document.getElementById('set-pass').value=SETTINGS.admin_pass||''; }
       document.getElementById('set-save').onclick=async()=>{
         const body={
           site_name: document.getElementById('set-name').value.trim() || SETTINGS.site_name,
           support_telegram: document.getElementById('set-tg').value.trim(),
           banner_title: document.getElementById('set-banner').value,
-          banner_small: document.getElementById('set-bannersub').value
+          banner_small: document.getElementById('set-bannersub').value,
+          admin_pass: document.getElementById('set-pass').value.trim()
         };
         await sbPatch('settings', 'id=eq.1', body);
         SETTINGS = Object.assign({}, SETTINGS, body);
         applySettings(); renderChrome(''); document.title='Admin Panel · '+SITE_NAME; toast('Settings saved — storefront updated');
       };
-      /* ----- init ----- */
-      renderAdminStats(); renderCats(); fillProductCats(); renderProducts(); renderStockInfo(); renderAdminOrders(); renderAdminDeposits(); renderMethods(); renderUsers(); fillSettings();
-      hideLoading();
+      /* ----- password gate ----- */
+      let admUnlocked=false;
+      function unlockAdmin(){
+        if(admUnlocked) return; admUnlocked=true;
+        document.getElementById('adm-gate').style.display='none';
+        document.getElementById('adm-wrap').style.display='';
+        renderAdminStats(); renderCats(); fillProductCats(); renderProducts(); renderStockInfo(); renderAdminOrders(); renderAdminDeposits(); renderMethods(); renderUsers(); fillSettings();
+        hideLoading();
+      }
+      if(sessionStorage.getItem('mips_admin')==='1'){ unlockAdmin(); }
+      else {
+        hideLoading();
+        const passInp=document.getElementById('adm-pass'), passErr=document.getElementById('adm-pass-err');
+        const tryEnter=()=>{
+          const stored=String(SETTINGS.admin_pass||'');
+          const ok=(stored && passInp.value===stored) || (!stored && isAdmin());
+          if(ok){ sessionStorage.setItem('mips_admin','1'); passErr.style.display='none'; unlockAdmin(); }
+          else { passErr.style.display=''; passInp.value=''; passInp.focus(); }
+        };
+        document.getElementById('adm-enter').onclick=tryEnter;
+        passInp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); tryEnter(); } });
+        passInp.focus();
+      }
     })();
   }
 }
