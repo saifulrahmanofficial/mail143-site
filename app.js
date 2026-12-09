@@ -615,37 +615,54 @@ if(PAGE==='deposit'){
       await Promise.all([loadSettings(), loadMethods(), loadUserData()]);
       renderChrome('deposit.html');
       document.getElementById('sum-balance').textContent = fmt(S.balance);
-      let method = METHS[0] || null, amount = 0;
-      const amt=document.getElementById('dep-amount'), err=document.getElementById('dep-error'), pay=document.getElementById('dep-pay');
+      let method = null, amount = 0;
+      const amt=document.getElementById('dep-amount'), note=document.getElementById('dep-error'), pay=document.getElementById('dep-pay');
+      const abox=document.getElementById('dep-amount-box'), pnote=document.getElementById('dep-note');
       const mwrap=document.getElementById('dep-methods');
+      const LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+      const gwOf = m => (m && m.gateway && String(m.gateway).trim()) ? String(m.gateway).trim() : 'PipraPay';
+      const siteMin = METHS.length ? Math.min.apply(null, METHS.map(m=>Number(m.min)||0)) : 0;
       if(METHS.length){
-        mwrap.innerHTML = METHS.map(m=>`<div class="method ${method && m.key===method.key?'sel':''}" data-k="${m.key}">${m.logo?`<img class="mlogo" src="${m.logo}" alt="">`:''}${m.name}<span class="min">From ${fmt(m.min)}</span><span class="small" style="float:right;color:var(--green,#059669);font-weight:700">Instant</span></div>`).join('');
+        mwrap.innerHTML = METHS.map(m=>`<div class="method" data-k="${m.key}"><span class="dep-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5 9.5 17 4 11.5"/></svg></span>${m.logo?`<img class="dep-mlogo" src="${m.logo}" alt="">`:''}<div class="dep-mname">${m.name}</div>${m.gateway?`<div class="dep-mvia">via ${m.gateway}</div>`:''}<div class="dep-mfrom">From ${fmt(m.min)}</div><div class="dep-minstant">⚡ Instant</div></div>`).join('');
         mwrap.querySelectorAll('.method').forEach(el=>el.onclick=()=>{ method=methodByKey(el.dataset.k); mwrap.querySelectorAll('.method').forEach(x=>x.classList.toggle('sel',method && x.dataset.k===method.key)); validate(); });
       } else {
         mwrap.innerHTML = '<div class="card" style="text-align:center;padding:1.4rem"><div style="color:var(--blue)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div><h4 style="margin:.3rem 0">No payment methods yet</h4><p class="muted small">Payment methods will appear here as soon as they are added.</p></div>';
       }
       document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ amt.value=c.dataset.v; validate(); });
+      function relTime(iso){
+        const s=(Date.now()-new Date(iso).getTime())/1000;
+        if(!(s>=0)) return todayStr(new Date(iso));
+        if(s<60) return 'just now';
+        const mi=Math.floor(s/60); if(mi<60) return mi+' min ago';
+        const h=Math.floor(mi/60); if(h<24) return h+(h===1?' hour ago':' hours ago');
+        const d=Math.floor(h/24); if(d<30) return d+(d===1?' day ago':' days ago');
+        return todayStr(new Date(iso));
+      }
       function validate(){
         amount = parseFloat(amt.value)||0;
+        const belowMin = !!(method && amount && amount < method.min);
+        if(belowMin){ note.textContent = method.err; note.className='dep-note err'; note.style.display='block'; }
+        else if(method){ note.textContent = method.name + ': from ' + fmt(method.min) + '.'; note.className='dep-note'; note.style.display='block'; }
+        else if(siteMin){ note.textContent = 'Minimum ' + fmt(siteMin) + ' per deposit.'; note.className='dep-note'; note.style.display='block'; }
+        else { note.style.display='none'; }
+        abox.classList.toggle('err', belowMin);
+        document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel', amount>0 && Number(c.dataset.v)===amount));
+        document.getElementById('sum-amount').textContent = amount ? fmt(amount) : '—';
+        document.getElementById('sum-after').textContent = fmt(S.balance + (amount||0));
         if(!method){
-          err.style.display='none';
-          document.getElementById('sum-amount').textContent = amount ? fmt(amount) : '—';
           document.getElementById('sum-method').textContent = 'Choose one';
-          document.getElementById('sum-after').textContent = fmt(S.balance + (amount||0));
+          pnote.innerHTML = LOCK + "<span>Pick a method to see how you'll pay.</span>";
           pay.disabled = true; pay.textContent = !amount ? 'Enter an amount' : 'Check the amount';
           return;
         }
+        document.getElementById('sum-method').textContent = method.name + ' · ' + gwOf(method);
+        pnote.innerHTML = LOCK + "<span>You'll finish on " + gwOf(method) + "'s secure page. Your wallet is topped up once the payment is confirmed.</span>";
         const bad = !amount || amount < method.min;
-        err.style.display = amount && amount < method.min ? 'block' : 'none';
-        if(amount && amount < method.min) err.textContent = method.err;
-        document.getElementById('sum-amount').textContent = amount ? fmt(amount) : '—';
-        document.getElementById('sum-method').textContent = method.name;
-        document.getElementById('sum-after').textContent = fmt(S.balance + (amount||0));
         pay.disabled = bad; pay.textContent = !amount ? 'Enter an amount' : (bad ? 'Check the amount' : `Pay ${fmt(amount)} with ${method.name}`);
       }
       amt.addEventListener('input',validate); validate();
       pay.onclick=()=>{ if(!method) return; sessionStorage.setItem('gw_attempt', JSON.stringify({method:method.key, amount})); location.href='gateway.html'; };
-      document.getElementById('dep-recent').innerHTML = S.deposits.slice(0,5).map(d=>`<tr><td>#${d.id}</td><td>${d.method}</td><td>${fmt(d.amount)}</td><td><span class="badge ${d.status==='Approved'?'green':'amber'}">${d.status}</span></td><td>${todayStr(new Date(d.date))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No deposits yet.</td></tr>';
+      document.getElementById('dep-recent').innerHTML = S.deposits.slice(0,5).map(d=>{ const st=String(d.status||''); const cls=st==='Approved'?'approved':st==='Rejected'?'rejected':'pending'; return `<div class="dep-rrow"><span class="dep-ricon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 1 0-4h14v4"/><path d="M4 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1"/><circle cx="16.5" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="dep-rmain"><b>${fmt(d.amount)}</b><span class="dep-rsub">${d.method} · ${relTime(d.date)}</span></span><span class="dep-status ${cls}">${st}</span></div>`; }).join('') || '<div class="dep-rempty">No deposits yet.</div>';
       hideLoading();
     })();
   }
@@ -1246,14 +1263,13 @@ if(PAGE==='admin'){
         renderAdminStats(); renderCats(); fillProductCats(); renderProducts(); renderStockInfo(); renderAdminOrders(); renderAdminDeposits(); renderMethods(); renderUsers(); fillSettings();
         hideLoading();
       }
-      if(sessionStorage.getItem('mips_admin')==='1'){ unlockAdmin(); }
-      else {
+      {
         hideLoading();
         const passInp=document.getElementById('adm-pass'), passErr=document.getElementById('adm-pass-err');
         const tryEnter=()=>{
           const stored=String(SETTINGS.admin_pass||'');
-          const ok=(stored && passInp.value===stored) || (!stored && isAdmin());
-          if(ok){ sessionStorage.setItem('mips_admin','1'); passErr.style.display='none'; unlockAdmin(); }
+          const ok=!!stored && passInp.value===stored;
+          if(ok){ passErr.style.display='none'; unlockAdmin(); }
           else { passErr.style.display=''; passInp.value=''; passInp.focus(); }
         };
         document.getElementById('adm-enter').onclick=tryEnter;

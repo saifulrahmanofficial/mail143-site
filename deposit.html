@@ -4,35 +4,48 @@
 <body data-page="deposit">
 <div id="app-header"></div>
 <main><div class="container">
-  <h1 style="margin:.4rem 0 1rem">Add funds</h1>
-  <div class="card">
-    <div class="step-label">Step 1</div>
-    <label class="small muted">Amount (৳)</label>
-    <input id="dep-amount" type="number" placeholder="Enter amount" style="margin:.3rem 0;font-size:1.25rem;min-height:56px">
-    <div class="chips">
-      <button class="chip" data-v="13">৳13</button><button class="chip" data-v="500">৳500</button>
-      <button class="chip" data-v="1000">৳1,000</button><button class="chip" data-v="2000">৳2,000</button>
-      <button class="chip" data-v="5000">৳5,000</button>
+  <div class="dep-head">
+    <div>
+      <h1>Add funds</h1>
+      <p class="dep-sub">Top up your wallet, then buy anything on the site instantly.</p>
+    </div>
+    <a class="dep-hist" href="deposit-history.html">Deposit history</a>
+  </div>
+  <div class="dep-grid">
+    <div class="dep-left">
+      <div class="dep-card">
+        <div class="step-head"><span class="step-num">1</span><span class="step-title">How much do you want to add?</span></div>
+        <div class="dep-amount-box" id="dep-amount-box"><span class="dep-cur">৳</span><input id="dep-amount" type="number" placeholder="0" min="0"></div>
+        <div class="dep-note" id="dep-error"></div>
+        <div class="dep-quick-label">Quick amounts</div>
+        <div class="chips">
+          <button class="chip" data-v="13">৳13</button><button class="chip" data-v="500">৳500</button>
+          <button class="chip" data-v="1000">৳1,000</button><button class="chip" data-v="2000">৳2,000</button>
+          <button class="chip" data-v="5000">৳5,000</button>
+        </div>
+      </div>
+      <div class="dep-card">
+        <div class="step-head"><span class="step-num">2</span><span class="step-title">Pay with</span></div>
+        <div class="dep-methods" id="dep-methods"></div>
+      </div>
+    </div>
+    <div class="dep-summary">
+      <div class="dep-sum-top">
+        <div class="dep-sum-lbl">Wallet balance</div>
+        <div class="dep-sum-bal" id="sum-balance">৳0.00</div>
+        <div class="dep-sum-lbl">After this deposit</div>
+        <div class="dep-sum-after" id="sum-after">৳0.00</div>
+      </div>
+      <div class="dep-sum-bottom">
+        <div class="dep-kv"><span>Adding</span><b id="sum-amount">—</b></div>
+        <div class="dep-kv"><span>Method</span><b id="sum-method">Choose one</b></div>
+        <button class="btn" id="dep-pay" disabled>Enter an amount</button>
+        <div class="dep-pay-note" id="dep-note"></div>
+      </div>
     </div>
   </div>
-  <div class="card">
-    <div class="step-label">Step 2</div>
-    <label class="small muted">Pay with</label>
-    <div class="methods" id="dep-methods" style="margin:.4rem 0"></div>
-    <div class="err-text" id="dep-error"></div>
-  </div>
-  <div class="card">
-    <div class="summary">
-      <div class="kv"><span>Wallet balance</span><b id="sum-balance">৳0.00</b></div>
-      <div class="kv"><span>After this deposit</span><b id="sum-after">৳0.00</b></div>
-      <div class="kv"><span>Adding</span><b id="sum-amount">—</b></div>
-      <div class="kv"><span>Method</span><b id="sum-method">Choose one</b></div>
-    </div>
-    <button class="btn" id="dep-pay" style="width:100%;margin-top:.9rem" disabled>Enter an amount</button>
-  </div>
-  <div class="card"><h3>Recent deposits</h3>
-    <table><thead><tr><th>ID</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="dep-recent"></tbody></table>
-  </div>
+  <div class="dep-recent-head"><h2>Recent deposits</h2><a href="deposit-history.html">See all</a></div>
+  <div class="dep-recent-card"><div id="dep-recent"></div></div>
 </div></main>
 <div id="app-footer"></div>
 <script src="app.js"></script>
