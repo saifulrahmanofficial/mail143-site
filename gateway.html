@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment Gateway · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="gateway">
+<main><div class="gw-wrap"><div class="gw-card">
+  <div id="gw-main">
+    <div class="muted small">Secure payment via PipraPay</div>
+    <h2 id="gw-title" style="margin:.3rem 0">Payment</h2>
+    <div class="muted">Merchant: <b id="gw-merchant">Mail143</b></div>
+    <div class="gw-amount" id="gw-amount">0.00 BDT</div>
+    <div class="gw-steps" id="gw-steps"></div>
+    <div class="alert red" id="gw-red" style="display:none"></div>
+    <div id="gw-mobile-wrap" style="display:none;text-align:left;margin-bottom:.6rem">
+      <label class="small muted">Mobile Number</label>
+      <input id="gw-mobile" type="tel" placeholder="01XXXXXXXXX">
+    </div>
+    <div style="text-align:left">
+      <label class="small muted">Transaction ID</label>
+      <input id="gw-trx" type="text" placeholder="Paste Transaction ID here">
+    </div>
+    <button class="btn green" id="gw-verify" style="width:100%;margin-top:.9rem">Verify</button>
+    <p class="muted small" style="margin-top:.8rem">Your payment is secured with 256-bit encryption<br>Powered by <b>PipraPay</b></p>
+  </div>
+  <div id="gw-done" style="display:none">
+    <div style="font-size:3rem">✅</div>
+    <h2>Payment Successful!</h2>
+    <div id="gw-receipt"></div>
+    <p class="muted">Redirecting to your deposit history…</p>
+  </div>
+  <div id="gw-pending" style="display:none">
+    <div style="font-size:3rem">⏳</div>
+    <h2>Payment Pending!</h2>
+    <p>Your payment is currently pending..</p>
+    <p id="gw-pend-sum" style="line-height:1.8"></p>
+    <p class="muted" id="gw-count">Redirecting in 4 seconds...</p>
+    <div style="display:flex;gap:.5rem;justify-content:center;margin-top:.6rem">
+      <a class="btn" href="deposit-history.html">Back to website</a>
+      <button class="btn light" style="border:1px solid var(--border)" onclick="window.print()">Print Receipt</button>
+    </div>
+  </div>
+</div></div></main>
+<script src="app.js"></script>
+</body></html>

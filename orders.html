@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Orders · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="orders">
+<div id="app-header"></div>
+<main><div class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+    <h2 style="margin:.4rem 0">📦 My Orders</h2><a class="btn" href="accounts.html">My Accounts →</a>
+  </div>
+  <div class="card">
+    <div class="searchrow">
+      <div class="grow"><input id="ord-search" type="search" placeholder="Search order # or product…"></div>
+      <select id="ord-status" style="width:auto"><option value="">All statuses</option><option>Completed</option><option>Pending</option></select>
+      <select id="ord-product" style="width:auto"></select>
+    </div>
+    <table><thead><tr><th>Order</th><th>Product</th><th>Qty</th><th>Unit</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="ord-rows"></tbody></table>
+    <p class="muted small" style="margin-top:.5rem">Showing up to 25 per page (demo).</p>
+  </div>
+</div></main>
+<div id="app-footer"></div>
+<script src="app.js"></script>
+</body></html>

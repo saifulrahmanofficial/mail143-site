@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referrals · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="referrals">
+<div id="app-header"></div>
+<main><div class="container">
+  <h2 style="margin:.4rem 0">🤝 Referrals</h2>
+  <p class="muted" style="margin-bottom:1rem">Earn 5% of every deposit your friends make, paid instantly to your wallet.</p>
+  <div class="stat-grid" id="ref-stats"></div>
+  <div class="card"><h3>Your referral link</h3>
+    <div class="copyrow" style="justify-content:space-between"><input id="ref-link" readonly style="border:none;background:transparent"><button id="ref-copy">Copy</button></div>
+    <p class="muted small" style="margin-top:.4rem">Share this link with your friends — when they sign up and deposit, you earn 5%.</p>
+  </div>
+  <div class="card"><h3>Your Referrals</h3>
+    <table><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Earned</th></tr></thead><tbody id="ref-rows"></tbody></table>
+  </div>
+</div></main>
+<div id="app-footer"></div>
+<script src="app.js"></script>
+</body></html>

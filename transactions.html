@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transactions · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="transactions">
+<div id="app-header"></div>
+<main><div class="container">
+  <h2 style="margin:.4rem 0 1rem">🔁 Transactions</h2>
+  <div class="stat-grid" id="tx-stats"></div>
+  <div class="card">
+    <div class="searchrow">
+      <select id="tx-type" style="width:auto"><option value="">All types</option><option>Deposit</option><option>Purchase</option><option>Refund</option></select>
+      <div class="grow"></div>
+      <button class="btn" id="tx-export">Export CSV</button>
+    </div>
+    <table><thead><tr><th>#</th><th>Type</th><th>Description</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th><th>Balance after</th></tr></thead><tbody id="tx-rows"></tbody></table>
+  </div>
+</div></main>
+<div id="app-footer"></div>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Profile · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="profile">
+<div id="app-header"></div>
+<main><div class="container">
+  <h2 style="margin:.4rem 0 1rem">👤 My Profile</h2>
+  <div class="card" id="pf-head"></div>
+  <div class="stat-grid" id="pf-stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"></div>
+  <div class="card"><h3>Account Information</h3><div id="pf-info"></div></div>
+  <div class="card"><h3>Change Password</h3>
+    <form id="pf-pass-form" style="display:flex;flex-direction:column;gap:.7rem;max-width:440px">
+      <label class="small muted">Current Password<input type="password" required></label>
+      <label class="small muted">New Password<input type="password" required></label>
+      <label class="small muted">Confirm New Password<input type="password" required></label>
+      <button class="btn" type="submit" style="width:fit-content">Update Password</button>
+    </form>
+  </div>
+  <div class="card"><h3>API Access</h3>
+    <p class="muted" style="margin-bottom:.6rem">Reseller API — use your API key to access products, place orders and check balances from your own app.</p>
+    <div class="copyrow" style="justify-content:space-between"><input id="pf-apikey" readonly style="border:none;background:transparent"><button id="pf-genkey">Generate new key</button></div>
+    <p style="margin-top:.6rem"><a href="api-docs.html">📖 API Documentation →</a></p>
+  </div>
+</div></main>
+<div id="app-footer"></div>
+<script src="app.js"></script>
+</body></html>

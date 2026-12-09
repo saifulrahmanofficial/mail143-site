@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deposit History · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="deposit-history">
+<div id="app-header"></div>
+<main><div class="container">
+  <div id="dh-alert"></div>
+  <h2 style="margin:.4rem 0 1rem">🧾 Deposit History</h2>
+  <div class="stat-grid" id="dh-stats"></div>
+  <div class="card">
+    <div class="searchrow"><div class="grow"><input id="dh-search" type="search" placeholder="Search Transaction ID or sender…"></div></div>
+    <table><thead><tr><th>#</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th><th>Date</th></tr></thead><tbody id="dh-rows"></tbody></table>
+  </div>
+</div></main>
+<div id="app-footer"></div>
+<script src="app.js"></script>
+</body></html>

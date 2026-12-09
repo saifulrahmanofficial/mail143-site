@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="order">
+<div id="app-header"></div>
+<main><div class="container">
+  <div class="card" style="background:var(--blue);color:#fff"><h2 id="ord-title" style="margin:0">ORDER</h2></div>
+  <div class="card" id="ord-meta"></div>
+  <div class="stat-grid" id="ord-stats"></div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+      <h3 style="margin:0">Delivered accounts — <span id="ord-count">0</span> items</h3>
+      <span><button class="btn" id="ord-copyall">Copy all</button> <button class="btn light" style="border:1px solid var(--border)" id="ord-txt">TXT</button> <button class="btn light" style="border:1px solid var(--border)" id="ord-csv">CSV</button></span>
+    </div>
+    <textarea class="codebox" id="ord-items" readonly style="margin-top:.7rem"></textarea>
+    <p class="muted small" style="margin-top:.5rem">Keep these credentials safe — do not share them with anyone.</p>
+  </div>
+  <div class="card" id="ord-icloud" style="display:none">
+    <h3>☁️ Read your codes</h3>
+    <p class="muted">This order includes an iCloud OTP address. Open the iCloud inbox to read incoming codes.</p>
+    <button class="btn" id="ord-readcode" style="margin-top:.5rem">Read code →</button>
+  </div>
+  <a href="orders.html">← Back to Orders</a>
+</div></main>
+<div id="app-footer"></div>
+<script src="app.js"></script>
+</body></html>

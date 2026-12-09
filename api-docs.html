@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reseller API Docs · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="static">
+<div id="app-header"></div>
+<main><div class="container">
+  <div class="card">
+    <h2>Reseller API <span class="badge blue">v1.1.0</span> <span class="badge grey">OAS 3.1.0</span></h2>
+    <p style="line-height:1.8;margin-top:.5rem">No rate limits. Use your API key to view products, place orders and manage your wallet from your own app.
+    Get a key at <a href="profile.html">Profile → API Access</a>. All requests use the Bearer token:</p>
+    <p style="margin:.6rem 0"><code>Authorization: Bearer &lt;your-api-key&gt;</code></p>
+    <h3>Quick Start (Python)</h3>
+    <textarea class="codebox" readonly style="min-height:110px">import requests
+r = requests.get("https://example.com/api/v1/products",
+                 headers={"Authorization": "Bearer YOUR_KEY"})
+print(r.json())</textarea>
+    <p class="muted small" style="margin-top:.4rem">Samples also available in PHP and Node.js. OpenAPI JSON &amp; Postman collection available on request.</p>
+  </div>
+  <div class="card"><h3>Catalogue</h3>
+    <div class="endpoint"><b>GET</b> /api/v1/products — Get products</div>
+    <div class="endpoint"><b>GET</b> /api/v1/products/{id} — Get a product</div>
+  </div>
+  <div class="card"><h3>Orders</h3>
+    <div class="endpoint"><b>POST</b> /api/v1/orders — Create an order</div>
+    <div class="endpoint"><b>GET</b> /api/v1/orders — List orders</div>
+    <div class="endpoint"><b>GET</b> /api/v1/orders/{id} — Get an order</div>
+    <div class="endpoint"><b>GET</b> /api/v1/orders/{id}/check — Check an order</div>
+  </div>
+  <div class="card"><h3>Account &amp; Wallet</h3>
+    <div class="endpoint"><b>GET</b> /api/v1/account — Get my profile</div>
+    <div class="endpoint"><b>GET</b> /api/v1/balance — Get my balance</div>
+    <div class="endpoint"><b>GET</b> /api/v1/transactions — Transaction history</div>
+    <div class="endpoint"><b>GET</b> /api/v1/deposits — Deposit history</div>
+  </div>
+  <div class="card"><h3>Verification codes</h3>
+    <div class="endpoint"><b>GET</b> /api/v1/codes — Get recent codes</div>
+    <div class="endpoint"><b>GET</b> /api/v1/orders/{id}/codes — Get codes for an order</div>
+  </div>
+  <div class="card"><h3>System</h3>
+    <div class="endpoint"><b>GET</b> /api/v1/time — Get server time</div>
+    <div class="endpoint"><b>GET</b> /api/v1/health — Health check</div>
+    <p class="muted small">Models: Account, Account Item, Api Error, Balance, Deposit, Order, Order Item, Paginated Response, Product, User, Verification Code.</p>
+  </div>
+</div></main>
+<div id="app-footer"></div>
+<script src="app.js"></script>
+</body></html>

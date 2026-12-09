@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OTP Numbers · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="otp">
+<div id="app-header"></div>
+<main><div class="container">
+  <h2 style="margin:.4rem 0 1rem">📱 OTP Numbers</h2>
+  <div class="tabs">
+    <button class="tab active" data-tab="phone">Buy Number</button>
+    <button class="tab" data-tab="email">Email inbox</button>
+  </div>
+  <div class="alert green" id="otp-email-note" style="display:none">Email inbox OTP — pick a service below to get an email-based OTP (from ৳2.00–5.00).</div>
+  <div class="card"><h3>Select a service</h3><div class="svc-grid" id="otp-services"></div></div>
+  <div class="card" id="otp-country-wrap">
+    <h3 id="otp-country-title">Select a service above to see countries</h3>
+    <div id="otp-countries"><p class="muted">188 countries, cheapest first. Clicking a price buys a number (demo — no purchase happens here).</p></div>
+  </div>
+  <div class="card"><h3>How to use</h3>
+    <p style="line-height:1.9">1️⃣ Buy a number for your service &amp; country.<br>
+    2️⃣ Use the number on the service's sign-up page.<br>
+    3️⃣ Wait for the OTP — the number stays live on this page for 20 minutes.<br>
+    4️⃣ No OTP arrives? You get an automatic refund.</p>
+  </div>
+  <div class="card"><h3>History</h3>
+    <table><thead><tr><th>Service</th><th>Number</th><th>Code</th><th>Price</th><th>Status</th><th>Date</th></tr></thead><tbody id="otp-hist"></tbody></table>
+  </div>
+</div></main>
+<div id="app-footer"></div>
+<script src="app.js"></script>
+</body></html>
