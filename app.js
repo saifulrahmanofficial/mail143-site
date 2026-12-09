@@ -1072,9 +1072,10 @@ if(PAGE==='gmail-codes'){
           const r=await fetch(SB_URL+'/functions/v1/fetch-inbox',{ method:'POST', headers:SB_H, body:JSON.stringify({ mode:m, account:v }) });
           return r.json().catch(()=>({ ok:false, error:'Unexpected reply from the mail server.' }));
         };
-        /* The reading method is never shown to the user (owner's rule):
-           the backend tries its methods in order, silently, and only the
-           result is displayed. */
+        /* Owner's design: the Mode selector stays (OAuth2 / Graph API),
+           the selected mode is tried first, and if it cannot read the
+           mail the other mode is tried silently in the background. The
+           result never reveals which mode worked. */
         const showResult=(d)=>{
           if(d && d.ok && d.code){
             out.innerHTML=`<div class="alert green">Latest code for this account: <b style="font-size:1.25rem">${escX(d.code)}</b>${d.from?` — from ${escX(d.from)}`:''}${d.subject?`<br><span style="font-weight:500">${escX(d.subject)}</span>`:''}</div>`;
@@ -1087,12 +1088,14 @@ if(PAGE==='gmail-codes'){
         btn.disabled=true; const oldBtn=btn.innerHTML; btn.textContent='Fetching…';
         out.innerHTML='<div class="alert amber">Reading the inbox on the server…</div>';
         try{
-          const g=await callMode('graph');
-          if(g && g.ok){
-            showResult(g);
+          const first = /^graph/i.test(document.getElementById('inbox-mode').value || '') ? 'graph' : 'oauth2';
+          const second = first === 'graph' ? 'oauth2' : 'graph';
+          const a=await callMode(first);
+          if(a && a.ok){
+            showResult(a);
           } else {
-            const o=await callMode('oauth2');
-            showResult(o && o.ok ? o : g);
+            const b=await callMode(second);
+            showResult(b && b.ok ? b : a);
           }
         }catch(e){
           out.innerHTML='<div class="alert red">Could not reach the mail server. Check your connection and try again.</div>';
