@@ -565,6 +565,40 @@ body[data-page="product"] #buy-btn:disabled{opacity:.55}
 .mi-price{font-size:14px;font-weight:700;color:#111827;flex:none}
 .more-empty{grid-column:1/-1}
 
+/* ---------- Deposit History — MEASURED from original hotmail143 ---------- */
+.dh-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:.4rem 0 16px}
+.dh-head-btns{display:inline-flex;gap:10px}
+.dh-alltx{display:inline-flex;align-items:center;height:40px;padding:0 16px;background:#fff;border:1px solid #d1d5db;border-radius:9px;color:#1f2937;font-size:14px;font-weight:600;text-decoration:none}
+.dh-add{display:inline-flex;align-items:center;height:40px;padding:0 16px;background:#2563eb;border-radius:9px;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+.dh-periods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.dh-pill{height:40px;padding:0 14px;background:#fff;border:1px solid #d1d5db;border-radius:9px;color:#4b5563;font-size:14px;font-weight:600;cursor:pointer}
+.dh-pill.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.dh-summary-card{margin-bottom:18px}
+.dh-wallets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dh-wallet-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;min-height:68px;cursor:pointer;text-align:left;width:100%}
+.dh-wallet-logo{width:28px;height:28px;object-fit:contain;flex:none}
+.dh-wallet-ic{width:28px;height:28px;flex:none;border-radius:7px;background:#eef2ff;color:#4f46e5;display:inline-flex;align-items:center;justify-content:center}
+.dh-wallet-name{flex:1;font-size:14.5px;color:#1f2937;font-weight:600}
+.dh-wallet-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.dh-wallet-right b{font-size:15.5px;color:#1f2937}
+.dh-wallet-right span{font-size:12.5px;color:#6b7280}
+.dh-nothing{font-size:14px;color:#6b7280;margin:0 0 4px}
+.dh-total-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #f3f4f6;margin-top:16px;padding-top:14px;font-size:15px;color:#1f2937}
+.dh-pending-line{display:flex;align-items:center;gap:7px;color:#b45309;font-size:14px;margin-top:10px}
+.dh-pend{background:#fef3c7;color:#b45309}
+.card.dh-filter{display:grid;grid-template-columns:1.7fr 1fr 1fr .95fr .95fr auto auto;align-items:end;gap:12px}
+.card.dh-filter .ord-search{max-width:none}
+.card.dh-filter .ord-select{width:100%}
+@media (max-width:1100px){ .card.dh-filter{grid-template-columns:1fr 1fr} }
+@media (max-width:620px){ .card.dh-filter{grid-template-columns:1fr} }
+.dh-date-lbl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#6b7280;font-weight:600}
+.dh-date-lbl .ord-select{height:44px}
+.dh-day-row td{background:#f5faff;padding:10px 14px}
+.dh-day-flex{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;color:#374151}
+.dh-day-flex b{color:#1f2937}
+@media (max-width:1000px){ .dh-wallets{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:620px){ .dh-wallets{grid-template-columns:1fr} .dh-head-btns{width:100%} }
+
 /* ---------- Profile — MEASURED from original hotmail143 ---------- */
 .pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:19px;margin-bottom:20px}
 .pf-stat{padding:14px 18px}

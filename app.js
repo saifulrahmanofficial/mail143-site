@@ -748,14 +748,15 @@ if(PAGE==='deposit-history'){
   if(requireAuth()){
     (async()=>{
       showLoading();
-      await Promise.all([loadSettings(), loadUserData()]);
+      await Promise.all([loadSettings(), loadUserData(), loadMethods()]);
       renderChrome('deposit.html');
       const b=sessionStorage.getItem('dh_banner');
       if(b==='credited'){ document.getElementById('dh-alert').innerHTML='<div class="alert green">This payment was already credited.</div>'; sessionStorage.removeItem('dh_banner'); }
-      if(b==='noref'){ document.getElementById('dh-alert').innerHTML='<div class="alert red">No payment reference was returned.</div>'; sessionStorage.removeItem('dh_banner'); }
-      let period='all';
+      let period='all', page=1, applied={ q:'', st:'', w:'', from:'', to:'' };
       const walletSel=document.getElementById('dh-wallet');
-      walletSel.innerHTML='<option value="">All wallets</option>'+[...new Set(S.deposits.map(d=>d.method))].map(m=>`<option>${m}</option>`).join('');
+      walletSel.innerHTML='<option value="">All wallets</option>'+[...new Set(S.deposits.map(d=>d.method))].sort().map(m=>`<option>${m}</option>`).join('');
+      const CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+      const CLOCK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
       function inPeriod(d){
         if(period==='all') return true;
         const dt=new Date(d.date), now=new Date(), start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -765,32 +766,74 @@ if(PAGE==='deposit-history'){
         if(period==='30d') return dt>=new Date(start.getTime()-29*86400000);
         return true;
       }
+      const dstr=iso=>{ const d=new Date(iso); return String(d.getDate()).padStart(2,'0')+' '+d.toLocaleDateString('en-GB',{month:'short'})+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+      function pill(d){
+        if(d.status==='Approved'||d.status==='Completed') return `<span class="badge green ord-pill-ic">${CHECK}${d.status}</span>`;
+        if(d.status==='Pending') return `<span class="badge dh-pend ord-pill-ic">${CLOCK}Pending</span>`;
+        return `<span class="badge red">${d.status}</span>`;
+      }
+      function walletLogo(method){
+        const first=String(method||'').split(' ')[0].toLowerCase();
+        const m=(S.methods||[]).find(x=>x.logo_url && (x.name.toLowerCase().includes(first) || String(x.gateway||'').toLowerCase().includes(first)));
+        if(m) return `<img class="dh-wallet-logo" src="${m.logo_url}" alt="">`;
+        return '<span class="dh-wallet-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/></svg></span>';
+      }
       function draw(){
         const base=S.deposits.filter(inPeriod);
-        const byMethod={}; let total=0, totalCount=0;
-        base.filter(d=>d.status==='Approved'||d.status==='Completed').forEach(d=>{ if(!byMethod[d.method]) byMethod[d.method]={amt:0,n:0}; byMethod[d.method].amt+=d.amount; byMethod[d.method].n++; total+=d.amount; totalCount++; });
-        document.getElementById('dh-summary').innerHTML = Object.keys(byMethod).map(m=>`<div class="stat-card"><div class="num">${fmt(byMethod[m].amt)}</div><div class="lbl">${m} · ${byMethod[m].n} deposit(s) received</div></div>`).join('') + `<div class="stat-card"><div class="num">${fmt(total)}</div><div class="lbl">Total · ${totalCount} deposit(s)</div></div>`;
-        const pendAmt=base.filter(d=>d.status==='Pending').reduce((a,d)=>a+d.amount,0);
-        document.getElementById('dh-pending').innerHTML = pendAmt>0 ? `<div class="alert amber">${fmt(pendAmt)} is awaiting approval and not in this total.</div>` : '';
-        const q=document.getElementById('dh-search').value.toLowerCase(), st=document.getElementById('dh-status').value, w=walletSel.value;
-        const from=document.getElementById('dh-from').value, to=document.getElementById('dh-to').value;
-        const list=base.filter(d=>(!q||(String(d.trx)+' '+d.method).toLowerCase().includes(q))&&(!st||d.status===st)&&(!w||d.method===w)&&(!from||new Date(d.date)>=new Date(from+'T00:00:00'))&&(!to||new Date(d.date)<=new Date(to+'T23:59:59')));
-        const days={}; const order=[];
-        list.forEach(d=>{ const k=todayStr(new Date(d.date)); if(!days[k]){ days[k]=[]; order.push(k); } days[k].push(d); });
-        document.getElementById('dh-rows').innerHTML = order.map(k=>{
-          const items=days[k];
-          const rec=items.filter(d=>d.status==='Approved'||d.status==='Completed');
-          const sum=rec.reduce((a,d)=>a+d.amount,0);
-          const dayLabel=new Date(items[0].date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-          const head=`<tr class="day-header"><td colspan="6">${dayLabel} — ${rec.length} deposit${rec.length===1?'':'s'} received: ${fmt(sum)}</td></tr>`;
-          return head + items.map(d=>`<tr><td>#${d.id}</td><td>${fmt(d.amount)}</td><td>${d.method}</td><td>${d.trx}</td><td><span class="badge ${d.status==='Approved'||d.status==='Completed'?'green':d.status==='Pending'?'amber':'red'}">${d.status}</span></td><td>${todayStr(new Date(d.date))}</td></tr>`).join('');
-        }).join('') || '<tr><td colspan="6" class="muted">No deposits match.</td></tr>';
-        document.getElementById('dh-page').textContent = 'Page 1 of '+Math.max(1,Math.ceil(list.length/25))+' · '+list.length+' record(s)';
+        // Summary responds to the period AND the applied date range (as on the original).
+        const sumBase=base.filter(d=>(!applied.from||new Date(d.date)>=new Date(applied.from+'T00:00:00'))&&(!applied.to||new Date(d.date)<=new Date(applied.to+'T23:59:59')));
+        const ok=sumBase.filter(d=>d.status==='Approved'||d.status==='Completed');
+        const byMethod={}; ok.forEach(d=>{ if(!byMethod[d.method]) byMethod[d.method]={amt:0,n:0}; byMethod[d.method].amt+=d.amount; byMethod[d.method].n++; });
+        const total=ok.reduce((a,d)=>a+d.amount,0);
+        document.getElementById('dh-summary').innerHTML = Object.keys(byMethod).length
+          ? '<div class="dh-wallets">'+Object.keys(byMethod).map(m=>`<button class="dh-wallet-card" data-wallet="${m.replace(/"/g,'&quot;')}">${walletLogo(m)}<span class="dh-wallet-name">${m}</span><span class="dh-wallet-right"><b>${fmt(byMethod[m].amt)}</b><span>${byMethod[m].n} deposit${byMethod[m].n===1?'':'s'}</span></span></button>`).join('')+'</div>'
+          : '<p class="dh-nothing">Nothing received in this period.</p>';
+        document.getElementById('dh-total-count').textContent=ok.length+' deposit'+(ok.length===1?'':'s');
+        document.getElementById('dh-total-amt').textContent=fmt(total);
+        const pendAmt=sumBase.filter(d=>d.status==='Pending').reduce((a,d)=>a+d.amount,0);
+        document.getElementById('dh-pending').innerHTML = pendAmt>0 ? `<div class="dh-pending-line">${CLOCK}<span><b>${fmt(pendAmt)}</b> is awaiting approval and not in this total.</span></div>` : '';
+        document.querySelectorAll('[data-wallet]').forEach(c=>c.onclick=()=>{ applied.w=c.dataset.wallet; walletSel.value=c.dataset.wallet; page=1; draw(); });
+        // Day summaries come from the period's approved deposits (as on the original), not from the filtered rows.
+        const daySum={};
+        sumBase.forEach(d=>{ const k=new Date(d.date).toDateString(); if(!daySum[k]) daySum[k]={n:0,total:0,methods:{}}; daySum[k].n++; daySum[k].total+=d.amount; const fw=d.method.split(' ')[0]; daySum[k].methods[fw]=(daySum[k].methods[fw]||0)+d.amount; });
+        // Filtered list
+        const list=base.filter(d=>(!applied.q||(String(d.trx||'')+' '+d.method).toLowerCase().includes(applied.q))&&(!applied.st||d.status===applied.st)&&(!applied.w||d.method===applied.w)&&(!applied.from||new Date(d.date)>=new Date(applied.from+'T00:00:00'))&&(!applied.to||new Date(d.date)<=new Date(applied.to+'T23:59:59')));
+        const pages=Math.max(1,Math.ceil(list.length/25)); if(page>pages) page=pages;
+        const slice=list.slice((page-1)*25, page*25);
+        let html='', lastDay='';
+        slice.forEach(d=>{
+          const k=new Date(d.date).toDateString();
+          if(k!==lastDay){
+            lastDay=k;
+            const ds=daySum[k]||{n:0,total:0,methods:{}};
+            const dd=new Date(d.date); const dayLabel=dd.toLocaleDateString('en-GB',{weekday:'short'})+', '+dd.getDate()+' '+dd.toLocaleDateString('en-GB',{month:'short'})+' '+dd.getFullYear();
+            let right;
+            const mNames=Object.keys(ds.methods);
+            if(ds.n>=3 && mNames.length>=2) right=`${ds.n} deposits received: `+mNames.map(mn=>`${mn} ${fmt(ds.methods[mn])}`).join(' + ')+` = <b>${fmt(ds.total)}</b>`;
+            else if(ds.n===1) right=`1 deposit received: <b>${fmt(ds.total)}</b>`;
+            else right=`${ds.n} deposits received: <b>${fmt(ds.total)}</b>`;
+            html+=`<tr class="dh-day-row"><td colspan="6"><span class="dh-day-flex"><b>${dayLabel}</b><span>${right}</span></span></td></tr>`;
+          }
+          html+=`<tr><td class="ord-id" style="color:#6b7280;font-weight:400">${d.id}</td><td><b>${fmt(d.amount)}</b></td><td>${d.method}</td><td>${d.trx||'—'}</td><td>${pill(d)}</td><td class="ord-date">${dstr(d.date)}</td></tr>`;
+        });
+        document.getElementById('dh-rows').innerHTML=html;
+        const empty=list.length===0;
+        document.getElementById('dh-empty').style.display=empty?'block':'none';
+        document.querySelector('.ord-table-wrap').style.display=empty?'none':'';
+        document.getElementById('dh-pager').style.display=empty?'none':'flex';
+        document.getElementById('dh-page-info').textContent='Page '+page+' of '+pages+' · '+list.length+' record(s)';
+        const nums=new Set([1,pages,page-1,page,page+1]); const arr=[...nums].filter(n=>n>=1&&n<=pages).sort((a,b2)=>a-b2);
+        let btns=''; let prev=0;
+        if(page>1) btns+='<button class="pg-btn pg-nav" data-dpg="'+(page-1)+'">Previous page</button>';
+        arr.forEach(n=>{ if(prev&&n-prev>1) btns+='<span class="pg-dots">…</span>'; btns+=`<button class="pg-btn ${n===page?'active':''}" data-dpg="${n}">${n}</button>`; prev=n; });
+        if(page<pages) btns+='<button class="pg-btn pg-nav" data-dpg="'+(page+1)+'">Next page</button>';
+        document.getElementById('dh-pager-btns').innerHTML=btns;
+        document.querySelectorAll('[data-dpg]').forEach(x=>x.onclick=()=>{ page=+x.dataset.dpg; draw(); });
       }
-      document.querySelectorAll('#dh-periods .pill').forEach(p=>p.onclick=()=>{ period=p.dataset.period; document.querySelectorAll('#dh-periods .pill').forEach(x=>x.classList.toggle('active',x===p)); draw(); });
-      document.getElementById('dh-filter').onclick=draw;
-      document.getElementById('dh-search').addEventListener('input',draw);
-      document.getElementById('dh-reset').onclick=()=>{ period='all'; document.querySelectorAll('#dh-periods .pill').forEach((x,i)=>x.classList.toggle('active',i===0)); document.getElementById('dh-search').value=''; document.getElementById('dh-status').value=''; walletSel.value=''; document.getElementById('dh-from').value=''; document.getElementById('dh-to').value=''; draw(); };
+      document.querySelectorAll('#dh-periods .dh-pill').forEach(p=>p.onclick=()=>{ period=p.dataset.period; document.querySelectorAll('#dh-periods .dh-pill').forEach(x=>x.classList.toggle('active',x===p)); page=1; draw(); });
+      document.getElementById('dh-filter').onclick=()=>{ applied={ q:document.getElementById('dh-search').value.trim().toLowerCase(), st:document.getElementById('dh-status').value, w:walletSel.value, from:document.getElementById('dh-from').value, to:document.getElementById('dh-to').value }; page=1; draw(); };
+      document.getElementById('dh-search').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('dh-filter').click(); } });
+      document.getElementById('dh-reset').onclick=()=>{ period='all'; document.querySelectorAll('#dh-periods .dh-pill').forEach((x,i)=>x.classList.toggle('active',i===0)); document.getElementById('dh-search').value=''; document.getElementById('dh-status').value=''; walletSel.value=''; document.getElementById('dh-from').value=''; document.getElementById('dh-to').value=''; applied={q:'',st:'',w:'',from:'',to:''}; page=1; draw(); };
       draw();
       hideLoading();
     })();
