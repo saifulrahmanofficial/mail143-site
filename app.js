@@ -294,8 +294,8 @@ function renderChrome(active){
     <div class="topbar"><div class="topbar-inner">
       <a class="logo" href="dashboard.html"><img class="logo-img" src="assets/logo.webp" alt="">${SITE_NAME}</a>
       <div class="spacer"></div>
-      <button class="currency-btn" id="cur-btn" title="Show prices in another currency"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg> ${CUR} ▾</button>
       <button class="wallet-pill" onclick="location.href='deposit.html'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 1 0-4h14v4"/><path d="M4 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1"/><circle cx="16.5" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg> ${fmtWallet()}</button>
+      <button class="currency-btn" id="cur-btn" title="Show prices in another currency"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg> ${CUR} ▾</button>
       <div class="acct-wrap">
         <button class="acct-btn" id="acct-btn">${S.user ? S.user.email : ''} ▾</button>
         <div class="acct-menu" id="acct-menu">
@@ -358,21 +358,30 @@ function guestChrome(){
 }
 
 /* ---------------- product grid ---------------- */
+function cardTheme(cat){
+  const c = String(cat||'');
+  if(c==='hotmail-outlook') return 'th-pink';
+  if(c==='outlook-edu' || c==='icloud-facebook') return 'th-purple';
+  if(c==='proxy') return 'th-green';
+  if(c==='vpn') return 'th-orange';
+  return 'th-blue';
+}
 function productCard(p){
-  const priceCls = p.cat==='outlook-edu' ? 'purple' : (p.cat==='gmail-otp' ? 'blue' : (p.preorder?'g':''));
-  const bulletsHtml = (p.bullets && p.bullets.length) ? p.bullets.map(b=>'• '+b).join('<br>') : '<span class="ck"></span>High Quality<br><span class="ck"></span>Instant Delivery<br><span class="ck"></span>Secure Access';
-  const featsHtml = (p.features && p.features.length) ? '<br>'+p.features.map(f=>'<span class="ck"></span>'+f).join('<br>') : '';
-  return `<div class="pcard">
-    <div class="picon">${p.icon}</div>
-    <h4>${p.name}</h4>
-    <div class="price ${priceCls}">${fmtPrice(p.price)}${p.perAccount?' <span class="small muted" style="font-weight:600">per account</span>':''}</div>
-    <div class="checks">${bulletsHtml}${featsHtml}</div>
-    <div class="stock">Stock: ${p.stock.toLocaleString()} available${p.domain?`<br>Maybe domain: ${p.domain}`:''}</div>
+  const lines = [].concat(p.bullets||[], p.features||[]);
+  const checksHtml = (lines.length ? lines : ['High Quality','Instant Delivery','Secure Access']).map(b=>`<div class="ck-line"><span class="ck"></span><span>${b}</span></div>`).join('');
+  return `<div class="pcard ${cardTheme(p.cat)}">
+    <div class="phead"><div class="picon">${p.icon}</div><h4>${p.name}</h4></div>
+    <div class="price">${fmtPrice(p.price)}</div>
+    ${p.perAccount?'<div class="peracct">per account</div>':''}
+    <div class="checks">${checksHtml}</div>
+    <div class="stock">
+      <div class="srow"><span>Stock:</span><span class="sval">${p.stock.toLocaleString()} available</span></div>
+      ${p.domain?`<div class="srow dom"><span>Maybe domain:</span><span class="dval">${p.domain}</span></div>`:''}
+    </div>
     ${p.preorder?'<span class="badge amber">Pre-order</span>':''}
-    <div class="actions">
-      <button class="btn-buy ${p.preorder?'pre':''}" onclick="location.href='product.html?slug=${p.slug}'">${p.preorder?'Pre-order':'Buy Now'}</button>
-      <a href="product.html?slug=${p.slug}">View details →</a>
-    </div></div>`;
+    <button class="btn-buy ${p.preorder?'pre':''}" onclick="location.href='product.html?slug=${p.slug}'">${p.preorder?'Pre-order':'Buy Now'}</button>
+    <a class="vdetails" href="product.html?slug=${p.slug}">View details →</a>
+  </div>`;
 }
 function emptyState(msg){
   return `<div class="card" style="grid-column:1/-1;text-align:center;padding:2rem 1rem"><div style="color:#9db8dd"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-5l-2 3h-6l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg></div><h3 style="margin:.4rem 0">No products yet</h3><p class="muted">${msg || 'Products will appear here as soon as they are added to the store.'}</p></div>`;
@@ -399,10 +408,10 @@ if(PAGE==='home'){
     renderGrid(grid, list.slice(0,24));
     renderPills(document.getElementById('home-pills'), cat);
     const si = document.getElementById('home-search'); if(si){ si.value=q; si.addEventListener('input',()=>{ const u=new URLSearchParams(location.search); const v=si.value.trim(); v?u.set('q',v):u.delete('q'); history.replaceState(null,'','?'+u.toString()); const l=PRODS.filter(p=>(!cat||p.cat===cat)&&(!v||p.name.toLowerCase().includes(v.toLowerCase()))); renderGrid(grid,l.slice(0,24)); }); }
-    document.getElementById('live-deposits').innerHTML = [['a•••@gmail.com','bKash Merchant',500,'2 min ago'],['r•••@yahoo.com','Nagad Personal',100,'6 min ago'],['s•••@gmail.com','Binance Pay',1000,'11 min ago']].map(r=>`<div class="feed-item"><span>${r[0]} · ${r[1]}</span><b>${fmtPrice(r[2])}</b><span class="badge green">Approved</span><span class="muted">${r[3]}</span></div>`).join('');
-    document.getElementById('live-purchases').innerHTML = [['m•••@gmail.com','iCloud Email OTP',3.81],['t•••@hotmail.com','Trusted Hotmail ×50',30],['k•••@gmail.com','Owl Proxy - 1Gb',45]].map(r=>`<div class="feed-item"><span>${r[0]} · ${r[1]}</span><b>${fmtPrice(r[2])}</b><span class="badge blue">Completed</span></div>`).join('');
+    document.getElementById('live-deposits').innerHTML = [['a•••@gmail.com','bKash Merchant',500,'2 min ago'],['r•••@yahoo.com','Nagad Personal',100,'6 min ago'],['s•••@gmail.com','Binance Pay',1000,'11 min ago']].map(r=>`<div class="feed-item"><span class="favatar">${(r[0]||'?').charAt(0).toUpperCase()}</span><span class="fmain"><span class="fname">${r[0]}</span><span class="fsub">${r[1]} · ${r[3]}</span></span><span class="fright"><b class="famt">${fmtPrice(r[2])}</b><span class="badge green">Approved</span></span></div>`).join('');
+    document.getElementById('live-purchases').innerHTML = [['m•••@gmail.com','iCloud Email OTP',3.81],['t•••@hotmail.com','Trusted Hotmail ×50',30],['k•••@gmail.com','Owl Proxy - 1Gb',45]].map(r=>`<div class="feed-item"><span class="favatar">${(r[0]||'?').charAt(0).toUpperCase()}</span><span class="fmain"><span class="fname">${r[0]}</span><span class="fsub">${r[1]}</span></span><span class="fright"><b class="famt">${fmtPrice(r[2])}</b><span class="badge blue">Completed</span></span></div>`).join('');
     const recent = (await sbList('orders', 'select=*&order=created_at.desc&limit=5')).map(mapOrder);
-    document.getElementById('home-orders').innerHTML = recent.map(o=>`<tr><td>#${o.id}</td><td>${o.name}</td><td>${o.qty}</td><td>${fmtPrice(o.total)}</td><td><span class="badge green">${o.status}</span></td><td>${todayStr(new Date(o.date))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders yet.</td></tr>';
+    document.getElementById('home-orders').innerHTML = recent.map(o=>`<tr><td><a class="ord-link" href="order.html?id=${o.id}">#${o.id}</a></td><td>${o.name}</td><td>${o.qty}</td><td>${fmtPrice(o.total)}</td><td><span class="badge green">${o.status}</span></td><td>${todayStr(new Date(o.date))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders yet.</td></tr>';
     hideLoading();
   })();
 }
@@ -438,6 +447,8 @@ if(PAGE==='dashboard'){
       if(_bt && SETTINGS.banner_title) _bt.textContent = SETTINGS.banner_title;
       if(_bs && SETTINGS.banner_small) _bs.textContent = SETTINGS.banner_small;
       if(_bb) _bb.href = SUPPORT_TG;
+      const _bd=document.getElementById('dash-banner-badge');
+      if(_bd){ const _tg=String(SETTINGS.support_telegram||'').trim(); if(_tg){ _bd.textContent=_tg; _bd.style.display=''; } else { _bd.style.display='none'; } }
       if(new URLSearchParams(location.search).get('welcome')) document.getElementById('welcome').innerHTML='<div class="alert green">Welcome back! 👋</div>';
       const params=new URLSearchParams(location.search);
       let cat=params.get('cat')||'', q=params.get('q')||'', sort='featured';
@@ -453,8 +464,7 @@ if(PAGE==='dashboard'){
         if(ch){
           if(cat){
             const subs={'gmail-otp':'Gmail addresses for verification codes. Read your code on the Gmail Codes page.','outlook-edu':'Additional email and social media services.'};
-            const bg = cat==='outlook-edu' ? '#7c3aed' : ((cat==='gmail-otp'||cat==='hotmail-outlook') ? '#2563eb' : 'linear-gradient(90deg,var(--green1),var(--green2))');
-            ch.style.display='block'; ch.style.background=bg;
+            ch.style.display='flex';
             ch.innerHTML=`<h3 style="margin:0">${catName(cat)}</h3>`+(subs[cat]?`<div class="small" style="opacity:.92">${subs[cat]}</div>`:'');
           } else ch.style.display='none';
         }
@@ -462,6 +472,7 @@ if(PAGE==='dashboard'){
       renderPills(document.getElementById('dash-pills'), cat);
       const si=document.getElementById('dash-search'); si.value=q;
       si.addEventListener('input',()=>{ q=si.value.trim(); const u=new URLSearchParams(location.search); q?u.set('q',q):u.delete('q'); history.replaceState(null,'','?'+u.toString()); apply(); });
+      document.addEventListener('keydown',e=>{ if(e.key==='/' && document.activeElement && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); si.focus(); } });
       document.getElementById('dash-sort').addEventListener('change',e=>{ sort=e.target.value; apply(); });
       document.getElementById('clear-search').onclick=()=>{ si.value=''; q=''; history.replaceState(null,'','dashboard.html'+(cat?'?cat='+cat:'')); apply(); };
       apply();

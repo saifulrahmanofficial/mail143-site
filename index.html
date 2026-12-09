@@ -18,11 +18,18 @@
   <div class="searchrow"><div class="grow"><input id="home-search" type="search" placeholder="Search products…"></div></div>
   <div class="pills" id="home-pills"></div>
   <div class="grid" id="home-grid"></div>
-  <div class="feeds" style="margin-top:1.2rem">
-    <div class="card"><h3>Live Deposits</h3><div id="live-deposits"></div></div>
-    <div class="card"><h3>Live Purchases</h3><div id="live-purchases"></div></div>
+  <div class="feeds">
+    <div class="lpanel">
+      <div class="lp-head dep"><h3>Live Deposits</h3><div class="lp-sub">Latest deposit activity</div></div>
+      <div class="lp-body" id="live-deposits"></div>
+    </div>
+    <div class="lpanel">
+      <div class="lp-head pur"><h3>Live Purchases</h3><div class="lp-sub">Latest purchase activity</div></div>
+      <div class="lp-body" id="live-purchases"></div>
+    </div>
   </div>
-  <div class="card"><h3>Recent Orders</h3>
+  <div class="card">
+    <div class="ro-head"><h3>Recent Orders</h3><a href="orders.html">View all</a></div>
     <table><thead><tr><th>Order #</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody id="home-orders"></tbody></table>
   </div>
 </div></main>
