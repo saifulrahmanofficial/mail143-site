@@ -1068,14 +1068,11 @@ if(PAGE==='gmail-codes'){
         const btn=document.getElementById('inbox-btn');
         if(!v){ out.innerHTML='<div class="alert red">Paste the account line first.</div>'; return; }
         const modeTxt=document.getElementById('inbox-mode').value || '';
-        if(!/^graph/i.test(modeTxt)){
-          out.innerHTML='<div class="alert amber">OAuth2 (IMAP) mode is still being tested. Please choose <b>Graph API</b> mode for now — that one is live.</div>';
-          return;
-        }
+        const apiMode = /^graph/i.test(modeTxt) ? 'graph' : 'oauth2';
         btn.disabled=true; const oldBtn=btn.innerHTML; btn.textContent='Fetching…';
         out.innerHTML='<div class="alert amber">Reading the inbox on the server…</div>';
         try{
-          const r=await fetch(SB_URL+'/functions/v1/fetch-inbox',{ method:'POST', headers:SB_H, body:JSON.stringify({ mode:'graph', account:v }) });
+          const r=await fetch(SB_URL+'/functions/v1/fetch-inbox',{ method:'POST', headers:SB_H, body:JSON.stringify({ mode:apiMode, account:v }) });
           const d=await r.json().catch(()=>({ ok:false, error:'Unexpected reply from the mail server.' }));
           if(d && d.ok && d.code){
             const escX=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
