@@ -4,27 +4,31 @@
 <body data-page="deposit">
 <div id="app-header"></div>
 <main><div class="container">
+  <h1 style="margin:.4rem 0 1rem">Add funds</h1>
   <div class="card">
-    <div class="green-head">💳 Deposit Funds — Current balance: <span id="dep-balance">৳0.00</span></div>
+    <div class="step-label">Step 1</div>
     <label class="small muted">Amount (৳)</label>
-    <input id="dep-amount" type="number" placeholder="Enter amount" style="margin:.3rem 0">
+    <input id="dep-amount" type="number" placeholder="Enter amount" style="margin:.3rem 0;font-size:1.25rem;min-height:56px">
     <div class="chips">
-      <button class="chip" data-v="10">৳10</button><button class="chip" data-v="50">৳50</button>
-      <button class="chip" data-v="100">৳100</button><button class="chip" data-v="500">৳500</button>
-      <button class="chip" data-v="1000">৳1000</button><button class="chip" data-v="5000">৳5000</button>
+      <button class="chip" data-v="13">৳13</button><button class="chip" data-v="500">৳500</button>
+      <button class="chip" data-v="1000">৳1,000</button><button class="chip" data-v="2000">৳2,000</button>
+      <button class="chip" data-v="5000">৳5,000</button>
     </div>
-    <label class="small muted">Payment method</label>
+  </div>
+  <div class="card">
+    <div class="step-label">Step 2</div>
+    <label class="small muted">Pay with</label>
     <div class="methods" id="dep-methods" style="margin:.4rem 0"></div>
     <div class="err-text" id="dep-error"></div>
+  </div>
+  <div class="card">
     <div class="summary">
-      <div class="kv"><span>Amount</span><b id="sum-amount">৳0.00</b></div>
-      <div class="kv"><span>Payment method</span><b id="sum-method">—</b></div>
-      <div class="kv"><span>Fee</span><b>৳0.00</b></div>
-      <div class="kv"><span>Wallet balance after</span><b id="sum-after">৳0.00</b></div>
-      <div class="kv"><span>You'll receive</span><b id="sum-receive">৳0.00</b></div>
+      <div class="kv"><span>Wallet balance</span><b id="sum-balance">৳0.00</b></div>
+      <div class="kv"><span>After this deposit</span><b id="sum-after">৳0.00</b></div>
+      <div class="kv"><span>Adding</span><b id="sum-amount">—</b></div>
+      <div class="kv"><span>Method</span><b id="sum-method">Choose one</b></div>
     </div>
-    <button class="btn" id="dep-pay" style="width:100%;margin-top:.9rem" disabled>Check the amount</button>
-    <p class="muted small" style="margin-top:.5rem">Payment finishes on a secure PipraPay page. Minimum deposit is ৳13 (some methods have higher minimums).</p>
+    <button class="btn" id="dep-pay" style="width:100%;margin-top:.9rem" disabled>Enter an amount</button>
   </div>
   <div class="card"><h3>Recent deposits</h3>
     <table><thead><tr><th>ID</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="dep-recent"></tbody></table>

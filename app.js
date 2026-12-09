@@ -242,7 +242,7 @@ function showLoading(){
   if(document.getElementById('sb-loading')) return;
   const d = document.createElement('div');
   d.id = 'sb-loading'; d.className = 'sb-loading';
-  d.innerHTML = '<div class="sb-spin">⏳</div><div>Loading…</div>';
+  d.innerHTML = '<div class="sb-spin"></div><div>Loading…</div>';
   document.body.appendChild(d);
 }
 function hideLoading(){ const d = document.getElementById('sb-loading'); if(d) d.remove(); }
@@ -292,24 +292,24 @@ function renderChrome(active){
   if(hdr){
     hdr.innerHTML = `
     <div class="topbar"><div class="topbar-inner">
-      <a class="logo" href="dashboard.html">✉️ ${SITE_NAME}</a>
+      <a class="logo" href="dashboard.html"><img class="logo-img" src="assets/logo.webp" alt="">${SITE_NAME}</a>
       <div class="spacer"></div>
-      <button class="currency-btn" id="cur-btn" title="Show prices in another currency">🌍 ${CUR} ▾</button>
-      <button class="wallet-pill" onclick="location.href='deposit.html'">💰 ${fmtWallet()}</button>
+      <button class="currency-btn" id="cur-btn" title="Show prices in another currency"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg> ${CUR} ▾</button>
+      <button class="wallet-pill" onclick="location.href='deposit.html'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 1 0-4h14v4"/><path d="M4 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1"/><circle cx="16.5" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg> ${fmtWallet()}</button>
       <div class="acct-wrap">
         <button class="acct-btn" id="acct-btn">${S.user ? S.user.email : ''} ▾</button>
         <div class="acct-menu" id="acct-menu">
-          <a href="profile.html">👤 Profile</a>
-          <a href="deposit-history.html">🧾 Deposit History</a>
-          <a href="referrals.html">🤝 Referrals</a>
-          <a href="transactions.html">🔁 Transactions</a>
-          ${isAdmin() ? '<a href="admin.html">🛠 Admin Panel</a>' : ''}
-          <a href="#" id="logout-link">🚪 Logout</a>
+          <a href="profile.html">Profile</a>
+          <a href="deposit-history.html">Deposit History</a>
+          <a href="referrals.html">Referrals</a>
+          <a href="transactions.html">Transactions</a>
+          ${isAdmin() ? '<a href="admin.html">Admin Panel</a>' : ''}
+          <a href="#" id="logout-link">Logout</a>
         </div>
       </div>
     </div></div>
     <nav class="iconnav"><div class="iconnav-inner">
-      ${[['dashboard.html','🏠 Dashboard'],['deposit.html','💳 Deposit'],['orders.html','📦 Orders'],['otp.html','📱 OTP Numbers'],['gmail-codes.html','📨 Gmail Codes'],['icloud.html','☁️ iCloud Mail'],['transactions.html','🔁 Transactions'],['referrals.html','🤝 Referrals']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
+      ${[['dashboard.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span> Dashboard'],['deposit.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span> Deposit'],['orders.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> Orders'],['otp.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span> OTP Numbers'],['gmail-codes.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span> Gmail Codes'],['icloud.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .8-7.85A5.5 5.5 0 0 0 7.1 8.6 4.5 4.5 0 0 0 7 18.5z"/></svg></span> iCloud Mail'],['transactions.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg></span> Transactions'],['referrals.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg></span> Referrals']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
     </div></nav>`;
     document.getElementById('acct-btn').onclick = e=>{ e.stopPropagation(); document.getElementById('acct-menu').classList.toggle('open'); };
     document.addEventListener('click', ()=>{ const m=document.getElementById('acct-menu'); if(m) m.classList.remove('open'); });
@@ -337,7 +337,7 @@ function renderChrome(active){
       <span>© 2026 ${SITE_NAME}. All rights reserved.</span><div class="spacer" style="flex:1"></div>
       <a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a>${isAdmin() ? '<a href="admin.html">Admin Panel</a>' : ''}<a href="${SUPPORT_TG}" target="_blank" rel="noopener">Support</a>
     </div></footer>
-    <a class="tg-float" href="${SUPPORT_TG}" target="_blank" rel="noopener" title="Telegram Support">✈️</a>`;
+    <a class="tg-float" href="${SUPPORT_TG}" target="_blank" rel="noopener" title="Telegram Support"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.4 18.8 19c-.23 1.03-.84 1.28-1.7.8l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.95.46l.34-4.87 8.86-8c.39-.34-.08-.53-.6-.19L6.6 13.1 1.88 11.63c-1.03-.32-1.05-1.03.21-1.52l18.43-7.1c.85-.32 1.6.19 1.38 1.39z"/></svg></a>`;
   }
   if(CUR!=='BDT' && !document.querySelector('.cur-strip')){
     const _main=document.querySelector('main .container');
@@ -352,7 +352,7 @@ function renderChrome(active){
 }
 function guestChrome(){
   const hdr=document.getElementById('app-header');
-  if(hdr) hdr.innerHTML=`<div class="topbar"><div class="topbar-inner"><a class="logo" href="index.html">✉️ ${SITE_NAME}</a><div class="spacer"></div><a class="btn light" href="login.html">Login</a><a class="btn" style="background:#059669" href="login.html?mode=register">Create Account</a></div></div>`;
+  if(hdr) hdr.innerHTML=`<div class="topbar"><div class="topbar-inner"><a class="logo" href="index.html"><img class="logo-img" src="assets/logo.webp" alt="">${SITE_NAME}</a><div class="spacer"></div><a class="btn light" href="login.html">Login</a><a class="btn" style="background:#059669" href="login.html?mode=register">Create Account</a></div></div>`;
   const ftr=document.getElementById('app-footer');
   if(ftr) ftr.innerHTML=`<footer><div class="container"><span>© 2026 ${SITE_NAME}. All rights reserved.</span><div style="flex:1"></div><a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="${SUPPORT_TG}" target="_blank" rel="noopener">Support</a></div></footer>`;
 }
@@ -360,8 +360,8 @@ function guestChrome(){
 /* ---------------- product grid ---------------- */
 function productCard(p){
   const priceCls = p.cat==='outlook-edu' ? 'purple' : (p.cat==='gmail-otp' ? 'blue' : (p.preorder?'g':''));
-  const bulletsHtml = (p.bullets && p.bullets.length) ? p.bullets.map(b=>'• '+b).join('<br>') : '✔ High Quality<br>✔ Instant Delivery<br>✔ Secure Access';
-  const featsHtml = (p.features && p.features.length) ? '<br>'+p.features.map(f=>'✔ '+f).join('<br>') : '';
+  const bulletsHtml = (p.bullets && p.bullets.length) ? p.bullets.map(b=>'• '+b).join('<br>') : '<span class="ck"></span>High Quality<br><span class="ck"></span>Instant Delivery<br><span class="ck"></span>Secure Access';
+  const featsHtml = (p.features && p.features.length) ? '<br>'+p.features.map(f=>'<span class="ck"></span>'+f).join('<br>') : '';
   return `<div class="pcard">
     <div class="picon">${p.icon}</div>
     <h4>${p.name}</h4>
@@ -375,7 +375,7 @@ function productCard(p){
     </div></div>`;
 }
 function emptyState(msg){
-  return `<div class="card" style="grid-column:1/-1;text-align:center;padding:2rem 1rem"><div style="font-size:2.2rem">📭</div><h3 style="margin:.4rem 0">No products yet</h3><p class="muted">${msg || 'Products will appear here as soon as they are added to the store.'}</p></div>`;
+  return `<div class="card" style="grid-column:1/-1;text-align:center;padding:2rem 1rem"><div style="color:#9db8dd"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-5l-2 3h-6l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg></div><h3 style="margin:.4rem 0">No products yet</h3><p class="muted">${msg || 'Products will appear here as soon as they are added to the store.'}</p></div>`;
 }
 function renderGrid(el, list){ el.innerHTML = list.length ? list.map(productCard).join('') : emptyState(); }
 function renderPills(el, activeCat){
@@ -412,10 +412,12 @@ if(PAGE==='login'){
     await loadSettings();
     let mode='login';
     const sw=document.getElementById('auth-switch'), title=document.getElementById('auth-title'), sub=document.getElementById('auth-sub'), btn=document.getElementById('auth-btn');
-    function setMode(m){ mode=m; title.textContent = m==='login' ? 'Sign In' : 'Create Account'; sub.textContent = m==='login' ? 'Welcome back. Enter your details to continue.' : 'Create your account to start shopping.'; btn.textContent = m==='login' ? 'Sign In' : 'Create Account'; sw.innerHTML = m==='login' ? `Don't have an account? <a href="#" id="sw-link">Create one</a>` : `Already have an account? <a href="#" id="sw-link">Sign in</a>`; document.getElementById('sw-link').onclick=e=>{e.preventDefault(); setMode(mode==='login'?'register':'login');}; }
+    function setMode(m){ mode=m; title.textContent = m==='login' ? 'Sign In' : 'Create Account'; sub.textContent = m==='login' ? 'Welcome back. Enter your details to continue.' : 'It only takes a moment to get started.'; btn.textContent = m==='login' ? 'Sign In' : 'Create Account'; sw.innerHTML = m==='login' ? `Don't have an account? <a href="#" id="sw-link">Create one</a>` : `Already registered? <a href="#" id="sw-link">Sign in</a>`; document.getElementById('sw-link').onclick=e=>{e.preventDefault(); setMode(mode==='login'?'register':'login');}; const reg = m==='register'; const cw=document.getElementById('auth-confirm-wrap'), rw=document.getElementById('auth-ref-wrap'), fw=document.getElementById('auth-forgot'); if(cw) cw.style.display = reg?'':'none'; if(rw) rw.style.display = reg?'':'none'; if(fw) fw.style.display = reg?'none':''; document.title = (reg?'Create Account':'Sign In')+' · '+SITE_NAME; }
+    const _ref=new URLSearchParams(location.search).get('ref'); if(_ref){ const ri=document.getElementById('auth-ref'); if(ri) ri.value=_ref; }
     setMode(new URLSearchParams(location.search).get('mode')==='register' ? 'register' : 'login');
     document.getElementById('auth-form').addEventListener('submit', async e=>{
       e.preventDefault();
+      if(mode==='register'){ const p1=document.getElementById('auth-pass').value, p2=document.getElementById('auth-pass2').value; if(p1!==p2){ alert('Passwords do not match.'); return; } }
       const email=document.getElementById('auth-email').value.trim()||'demo@example.com';
       btn.disabled = true; btn.textContent = 'Please wait…';
       /* upsert the app_users row (insert only — never resets an existing balance) */
@@ -501,7 +503,7 @@ if(PAGE==='product'){
           ${p.domain?`<div class="stat-card"><div class="lbl">Domain</div><div class="num" style="font-size:1.05rem">${p.domain}</div></div>`:''}
         </div>
         <h4 style="margin-top:1rem">About this product</h4>
-        <p class="checks" style="color:var(--muted);line-height:1.7">${(p.bullets&&p.bullets.length)?p.bullets.map(b=>'• '+b).join('<br>')+((p.features&&p.features.length)?'<br>'+p.features.map(f=>'✔ '+f).join('<br>'):''):'✔ High Quality<br>✔ Instant Delivery<br>✔ Secure Access'}</p>
+        <p class="checks" style="color:var(--muted);line-height:1.7">${(p.bullets&&p.bullets.length)?p.bullets.map(b=>'• '+b).join('<br>')+((p.features&&p.features.length)?'<br>'+p.features.map(f=>'<span class="ck"></span>'+f).join('<br>'):''):'<span class="ck"></span>High Quality<br><span class="ck"></span>Instant Delivery<br><span class="ck"></span>Secure Access'}</p>
         <h4 style="margin-top:1rem">Share this product</h4>
         <div class="copyrow" style="justify-content:space-between"><span class="small" style="overflow:hidden;text-overflow:ellipsis">${location.href}</span><button id="share-copy">Copy link</button></div>
         <div style="display:flex;gap:.5rem;margin-top:.4rem"><a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+' '+location.href)}">WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="${SUPPORT_TG}">Telegram</a><a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}">Facebook</a></div>`;
@@ -563,36 +565,34 @@ if(PAGE==='deposit'){
       showLoading();
       await Promise.all([loadSettings(), loadMethods(), loadUserData()]);
       renderChrome('deposit.html');
-      document.getElementById('dep-balance').textContent = fmt(S.balance);
+      document.getElementById('sum-balance').textContent = fmt(S.balance);
       let method = METHS[0] || null, amount = 0;
       const amt=document.getElementById('dep-amount'), err=document.getElementById('dep-error'), pay=document.getElementById('dep-pay');
       const mwrap=document.getElementById('dep-methods');
       if(METHS.length){
-        mwrap.innerHTML = METHS.map(m=>`<div class="method ${method && m.key===method.key?'sel':''}" data-k="${m.key}">${m.logo?`<img class="mlogo" src="${m.logo}" alt="">`:''}${m.name}<span class="min">Min ${fmt(m.min)} · via PipraPay</span></div>`).join('');
+        mwrap.innerHTML = METHS.map(m=>`<div class="method ${method && m.key===method.key?'sel':''}" data-k="${m.key}">${m.logo?`<img class="mlogo" src="${m.logo}" alt="">`:''}${m.name}<span class="min">From ${fmt(m.min)}</span><span class="small" style="float:right;color:var(--green,#059669);font-weight:700">Instant</span></div>`).join('');
         mwrap.querySelectorAll('.method').forEach(el=>el.onclick=()=>{ method=methodByKey(el.dataset.k); mwrap.querySelectorAll('.method').forEach(x=>x.classList.toggle('sel',method && x.dataset.k===method.key)); validate(); });
       } else {
-        mwrap.innerHTML = '<div class="card" style="text-align:center;padding:1.4rem"><div style="font-size:1.8rem">💳</div><h4 style="margin:.3rem 0">No payment methods yet</h4><p class="muted small">Payment methods will appear here as soon as they are added.</p></div>';
+        mwrap.innerHTML = '<div class="card" style="text-align:center;padding:1.4rem"><div style="color:var(--blue)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div><h4 style="margin:.3rem 0">No payment methods yet</h4><p class="muted small">Payment methods will appear here as soon as they are added.</p></div>';
       }
       document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ amt.value=c.dataset.v; validate(); });
       function validate(){
         amount = parseFloat(amt.value)||0;
         if(!method){
           err.style.display='none';
-          document.getElementById('sum-amount').textContent = fmt(amount||0);
-          document.getElementById('sum-method').textContent = '—';
+          document.getElementById('sum-amount').textContent = amount ? fmt(amount) : '—';
+          document.getElementById('sum-method').textContent = 'Choose one';
           document.getElementById('sum-after').textContent = fmt(S.balance + (amount||0));
-          document.getElementById('sum-receive').textContent = fmt(amount||0);
-          pay.disabled = true; pay.textContent = 'Check the amount';
+          pay.disabled = true; pay.textContent = !amount ? 'Enter an amount' : 'Check the amount';
           return;
         }
         const bad = !amount || amount < method.min;
         err.style.display = amount && amount < method.min ? 'block' : 'none';
         if(amount && amount < method.min) err.textContent = method.err;
-        document.getElementById('sum-amount').textContent = fmt(amount||0);
-        document.getElementById('sum-method').textContent = method.name+' · PipraPay';
+        document.getElementById('sum-amount').textContent = amount ? fmt(amount) : '—';
+        document.getElementById('sum-method').textContent = method.name;
         document.getElementById('sum-after').textContent = fmt(S.balance + (amount||0));
-        document.getElementById('sum-receive').textContent = fmt(amount||0);
-        pay.disabled = bad; pay.textContent = bad ? 'Check the amount' : `Pay ${fmt(amount)} with ${method.name}`;
+        pay.disabled = bad; pay.textContent = !amount ? 'Enter an amount' : (bad ? 'Check the amount' : `Pay ${fmt(amount)} with ${method.name}`);
       }
       amt.addEventListener('input',validate); validate();
       pay.onclick=()=>{ if(!method) return; sessionStorage.setItem('gw_attempt', JSON.stringify({method:method.key, amount})); location.href='gateway.html'; };
@@ -617,14 +617,14 @@ if(PAGE==='gateway'){
       document.getElementById('gw-amount').textContent = att.amount.toFixed(2)+' BDT';
       document.getElementById('gw-merchant').textContent = SITE_NAME;
       document.getElementById('gw-steps').innerHTML = `
-        <div>1️⃣ Dial <b>${m.ussd}</b> or open the ${m.gwTitle.split(' ')[0]} app</div>
-        <div>2️⃣ Choose <b>${m.gwAction}</b></div>
-        <div>3️⃣ Send to this number:</div>
+        <div class="gw-step"><span class="gw-num">1</span><span>Dial <b>${m.ussd}</b> or open the ${m.gwTitle.split(' ')[0]} app</span></div>
+        <div class="gw-step"><span class="gw-num">2</span><span>Choose <b>${m.gwAction}</b></span></div>
+        <div class="gw-step"><span class="gw-num">3</span><span>Send to this number:</span></div>
         <div class="copyrow"><span>${m.gwNumber}</span><button data-copy="${m.gwNumber}">Copy</button></div>
-        <div>4️⃣ Amount:</div>
+        <div class="gw-step"><span class="gw-num">4</span><span>Amount:</span></div>
         <div class="copyrow"><span>${att.amount.toFixed(2)} BDT</span><button data-copy="${att.amount.toFixed(2)}">Copy</button></div>
-        <div>5️⃣ Enter your PIN inside your own app to confirm</div>
-        <div>6️⃣ Paste the <b>Transaction ID</b> in the box below and press Verify</div>`;
+        <div class="gw-step"><span class="gw-num">5</span><span>Enter your PIN inside your own app to confirm</span></div>
+        <div class="gw-step"><span class="gw-num">6</span><span>Paste the <b>Transaction ID</b> in the box below and press Verify</span></div>`;
       document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(b.dataset.copy,'Copied'));
       hideLoading();
       let revealed=false;
@@ -729,7 +729,7 @@ if(PAGE==='orders'){
       function draw(){
         const q=document.getElementById('ord-search').value.toLowerCase(), st=document.getElementById('ord-status').value, pr=sel.value;
         const list=S.orders.filter(o=>(!q||('#'+o.id+' '+o.name).toLowerCase().includes(q))&&(!st||o.status===st)&&(!pr||o.name===pr));
-        document.getElementById('ord-rows').innerHTML = list.map(o=>`<tr><td><a href="order.html?id=${o.id}">#${o.id}</a></td><td>${o.name}<br><span class="muted small">${o.catNameRaw || catName(o.cat)}</span></td><td>${o.qty}</td><td>${fmt(o.unit)}</td><td>${fmt(o.total)}</td><td><span class="badge ${o.status==='Completed'?'green':(o.status==='Pending'||o.status==='Pre-order')?'amber':o.status==='Refunded'?'blue':'red'}">${o.status}</span></td><td>${todayStr(new Date(o.date))}</td><td><a href="order.html?id=${o.id}">👁 View</a> · <a href="#" data-dl="${o.id}">⬇ Download</a></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No orders found.</td></tr>';
+        document.getElementById('ord-rows').innerHTML = list.map(o=>`<tr><td><a href="order.html?id=${o.id}">#${o.id}</a></td><td>${o.name}<br><span class="muted small">${o.catNameRaw || catName(o.cat)}</span></td><td>${o.qty}</td><td>${fmt(o.unit)}</td><td>${fmt(o.total)}</td><td><span class="badge ${o.status==='Completed'?'green':(o.status==='Pending'||o.status==='Pre-order')?'amber':o.status==='Refunded'?'blue':'red'}">${o.status}</span></td><td>${todayStr(new Date(o.date))}</td><td><a href="order.html?id=${o.id}">View</a> · <a href="#" data-dl="${o.id}">Download</a></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No orders found.</td></tr>';
         document.getElementById('ord-page').textContent = 'Page 1 of '+Math.max(1,Math.ceil(list.length/25))+' · '+list.length+' record(s)';
         document.querySelectorAll('[data-dl]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const o=S.orders.find(x=>String(x.id)===String(a.dataset.dl)); if(o) download('order-'+o.id+'.txt', o.items.join('\n')); });
       }

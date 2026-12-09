@@ -4,44 +4,44 @@
 <body data-page="gmail-codes">
 <div id="app-header"></div>
 <main><div class="container">
-  <h2 style="margin:.4rem 0 .2rem">📨 Gmail Codes</h2>
+  <h2 class="page-title" style="margin:.4rem 0 .2rem">Gmail Codes</h2>
   <p class="muted" style="margin-bottom:1rem">Retrieve the verification code sent to an address you purchased.</p>
 
   <div id="gc-main">
-    <div class="card"><div class="green-head">☁️ iCloud Mail codes</div>
+    <div class="card"><div class="green-head">iCloud Mail codes</div>
       <p>Bought an iCloud address? Read its codes and full emails here.</p>
       <a class="btn" href="icloud.html" style="margin-top:.6rem">Open OTP page</a>
     </div>
     <h3 style="margin:.8rem 0">CHOOSE A TOOL</h3>
     <div class="tool-cards" style="margin-bottom:1rem">
-      <a class="tool-card" href="#edu-mail"><h4>🎓 Edu Mail Read</h4><p class="muted small">Read a Gmail-edu / EmailFake inbox, no password needed.</p></a>
-      <a class="tool-card" href="#tiktok-check"><h4>🎵 TikTok Check</h4><p class="muted small">Check whether a TikTok account is live or dead.</p></a>
-      <a class="tool-card" href="#get-inbox"><h4>📥 Get Inbox Message</h4><p class="muted small">Read Hotmail/Outlook inbox messages via OAuth2 or Graph API.</p></a>
+      <a class="tool-card" href="#edu-mail"><h4>Edu Mail Read</h4><p class="muted small">Read a Gmail-edu / EmailFake inbox, no password needed.</p></a>
+      <a class="tool-card" href="#tiktok-check"><h4>TikTok Check</h4><p class="muted small">Check whether a TikTok account is live or dead.</p></a>
+      <a class="tool-card" href="#get-inbox"><h4>Get Inbox Message</h4><p class="muted small">Read Hotmail/Outlook inbox messages via OAuth2 or Graph API.</p></a>
     </div>
-    <div class="card"><div class="green-head">🔎 LOOK UP BY ADDRESS</div>
+    <div class="card"><div class="green-head">LOOK UP BY ADDRESS</div>
       <label class="small muted">@ Email address</label>
       <div style="display:flex;gap:.6rem;margin:.3rem 0;flex-wrap:wrap"><input id="gc-lookup" type="email" placeholder="address@example.com" style="flex:1;min-width:220px"><button class="btn" id="gc-lookup-btn">Get code</button></div>
       <p class="muted small">Enter the address exactly as it appears in your order.</p>
       <div id="gc-lookup-out"></div>
     </div>
-    <div class="card"><div class="green-head">📋 YOUR ADDRESSES <span class="badge blue" id="gc-count"></span></div>
+    <div class="card"><div class="green-head">YOUR ADDRESSES <span class="badge blue" id="gc-count"></span></div>
       <table><thead><tr><th>Email</th><th>Product</th><th>Status</th><th>Code</th><th>Purchased</th><th>Action</th></tr></thead><tbody id="gc-addrs"></tbody></table>
     </div>
   </div>
 
   <div id="tool-edu" style="display:none">
     <p style="margin:.6rem 0"><a href="#" class="gc-back">← Back to tools</a></p>
-    <div class="card"><div class="green-head">🎓 Edu Mail Read</div>
+    <div class="card"><div class="green-head">Edu Mail Read</div>
       <label class="small muted">Email address</label>
       <input id="edu-email" type="email" placeholder="user@emailfake.com" style="margin:.3rem 0 .6rem">
-      <button class="btn" id="edu-btn">🎓 Edu Mail Read</button>
+      <button class="btn" id="edu-btn">Edu Mail Read</button>
       <div id="edu-out"></div>
     </div>
   </div>
 
   <div id="tool-tt" style="display:none">
     <p style="margin:.6rem 0"><a href="#" class="gc-back">← Back to tools</a></p>
-    <div class="card"><div class="green-head">🎵 TikTok Check</div>
+    <div class="card"><div class="green-head">TikTok Check</div>
       <label class="small muted">Account line</label>
       <textarea id="tt-input" rows="5" placeholder="username|password" style="margin:.3rem 0"></textarea>
       <p class="muted small">Format: username|password</p>
@@ -53,7 +53,7 @@
 
   <div id="tool-inbox" style="display:none">
     <p style="margin:.6rem 0"><a href="#" class="gc-back">← Back to tools</a></p>
-    <div class="card"><div class="green-head">📥 Get Inbox Message</div>
+    <div class="card"><div class="green-head">Get Inbox Message</div>
       <label class="small muted">Mode</label>
       <select id="inbox-mode" style="margin:.3rem 0"><option>OAuth2 (IMAP)</option><option>Graph API</option></select>
       <label class="small muted">Hotmail/Outlook account</label>

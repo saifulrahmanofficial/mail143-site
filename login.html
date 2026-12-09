@@ -2,18 +2,21 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sign In · Mail & IP Store</title><link rel="stylesheet" href="style.css"></head>
 <body data-page="login">
-<div class="topbar"><div class="topbar-inner"><a class="logo" href="index.html">✉️ <span class="site-name">Mail & IP Store</span></a></div></div>
-<main><div class="auth-wrap"><div class="auth-card">
-  <h1 id="auth-title">Sign In</h1>
-  <p class="muted" id="auth-sub">Welcome back. Enter your details to continue.</p>
-  <form id="auth-form">
-    <label>Email address<input type="email" id="auth-email" placeholder="you@example.com" required></label>
-    <label>Password<input type="password" id="auth-pass" placeholder="••••••••" required></label>
-    <div style="text-align:right"><a href="#" onclick="alert('Demo: password reset is not wired up.');return false;">Forgot?</a></div>
-    <button class="btn" type="submit" id="auth-btn" style="width:100%">Sign In</button>
-  </form>
-  <p style="margin-top:1rem;text-align:center" id="auth-switch"></p>
-  <p class="muted small" style="text-align:center;margin-top:.6rem">Demo login — any email &amp; password signs you in.</p>
-</div></div></main>
+<main class="auth-wrap">
+  <div class="auth-card">
+    <a class="auth-brand" href="index.html"><img src="assets/logo.webp" alt="Mail & IP Store logo"><span class="site-name">Mail &amp; IP Store</span></a>
+    <h1 id="auth-title">Sign In</h1>
+    <p class="muted auth-sub" id="auth-sub">Welcome back. Enter your details to continue.</p>
+    <form id="auth-form">
+      <label>Email address<input type="email" id="auth-email" placeholder="you@example.com" required></label>
+      <label>Password<input type="password" id="auth-pass" placeholder="••••••••" required></label>
+      <div id="auth-confirm-wrap" style="display:none"><label>Confirm password<input type="password" id="auth-pass2" placeholder="••••••••"></label></div>
+      <div id="auth-ref-wrap" style="display:none"><label>Referral code (optional)<input type="text" id="auth-ref" placeholder="Referral code"></label></div>
+      <div id="auth-forgot" style="text-align:right"><a href="#" onclick="alert('Password reset is not available yet. Please contact support.');return false;">Forgot?</a></div>
+      <button class="btn" type="submit" id="auth-btn">Sign In</button>
+    </form>
+    <p style="margin-top:1.1rem;text-align:center" id="auth-switch"></p>
+  </div>
+</main>
 <script src="app.js"></script>
 </body></html>
