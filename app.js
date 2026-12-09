@@ -320,7 +320,7 @@ function renderChrome(active){
       </div>
     </div></div>
     <nav class="iconnav"><div class="iconnav-inner">
-      ${[['dashboard.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span> Dashboard'],['deposit.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span> Deposit'],['orders.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> Orders'],['otp.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span> OTP Numbers'],['gmail-codes.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span> Gmail Codes'],['icloud.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .8-7.85A5.5 5.5 0 0 0 7.1 8.6 4.5 4.5 0 0 0 7 18.5z"/></svg></span> iCloud Mail'],['transactions.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg></span> Transactions'],['referrals.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg></span> Referrals']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
+      ${[['dashboard.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span> Dashboard'],['deposit.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span> Deposit'],['orders.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> Orders'],['otp.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span> OTP Numbers'],['gmail-codes.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span> Gmail Codes'],['transactions.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg></span> Transactions'],['referrals.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg></span> Referrals']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
     </div></nav>
     <nav class="mnav">
       ${[['dashboard.html','Home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['otp.html','OTP','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg>'],['gmail-codes.html','Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
@@ -328,7 +328,7 @@ function renderChrome(active){
     <div class="mmenu" id="mmenu">
       <div class="mm-email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.6" r="3.4"/><path d="M5.6 19.4c1.2-3 3.6-4.5 6.4-4.5s5.2 1.5 6.4 4.5"/></svg><span>${S.user ? S.user.email : ''}</span></div>
       <div class="mm-grid">
-      ${[['dashboard.html','Dashboard','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['otp.html','OTP Numbers','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.8 10.8h6.4M8.8 13.6h4"/></svg>'],['gmail-codes.html','Gmail Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>'],['icloud.html','iCloud Mail','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.6zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg>'],['transactions.html','Transactions','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>'],['referrals.html','Referrals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg>'],['accounts.html','My Accounts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8\" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>'],['deposit-history.html','Deposit History','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2.3-2.3M12 7.5V12l3 2"/></svg>'],['profile.html','Profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.8 20.2c.9-3.1 3.3-4.7 6.2-4.7 1.2 0 2.3.3 3.2.8"/><circle cx="17.8" cy="17.8" r="3.2"/><path d="M17.8 15.9v1.9l1.4 1"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
+      ${[['dashboard.html','Dashboard','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['otp.html','OTP Numbers','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.8 10.8h6.4M8.8 13.6h4"/></svg>'],['gmail-codes.html','Gmail Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>'],['transactions.html','Transactions','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>'],['referrals.html','Referrals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg>'],['accounts.html','My Accounts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8\" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>'],['deposit-history.html','Deposit History','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2.3-2.3M12 7.5V12l3 2"/></svg>'],['profile.html','Profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.8 20.2c.9-3.1 3.3-4.7 6.2-4.7 1.2 0 2.3.3 3.2.8"/><circle cx="17.8" cy="17.8" r="3.2"/><path d="M17.8 15.9v1.9l1.4 1"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
       </div>
       <button class="mm-logout" id="mmenu-logout"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Logout</button>
     </div>`;
@@ -914,10 +914,6 @@ if(PAGE==='order'){
         document.getElementById('ord-copyall').onclick=()=>copyText(o.items.join('\n'),'All items copied');
         document.getElementById('ord-txt').onclick=()=>download('order-'+o.id+'.txt', o.items.join('\n'));
         document.getElementById('ord-csv').onclick=()=>download('order-'+o.id+'.csv', 'Delivered Item\n'+o.items.map(i=>'"'+i.replace(/"/g,'""')+'"').join('\n'), 'text/csv');
-        if(o.cat==='icloud-facebook-20-min-otp-warranty' || /icloud/i.test(o.name)){
-          const ic=document.getElementById('ord-icloud'); ic.style.display='block';
-          document.getElementById('ord-readcode').onclick=()=>location.href='icloud.html';
-        }
       } else {
         document.getElementById('ord-oid').textContent='ORDER NOT FOUND';
         document.getElementById('ord-pname').textContent='Order not found';
@@ -1051,17 +1047,13 @@ if(PAGE==='gmail-codes'){
           : '<div class="alert red">No code found for this address. Codes appear here for addresses from your completed Gmail orders.</div>';
       };
       function showView(){
-        const map={'#edu-mail':'tool-edu','#get-inbox':'tool-inbox'};
+        const map={'#get-inbox':'tool-inbox'};
         const t=map[location.hash];
         document.getElementById('gc-main').style.display=t?'none':'block';
-        ['tool-edu','tool-inbox'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(t===id)?'block':'none'; });
+        ['tool-inbox'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(t===id)?'block':'none'; });
       }
       window.addEventListener('hashchange',showView); showView();
       document.querySelectorAll('.gc-back').forEach(a=>a.onclick=e=>{ e.preventDefault(); history.pushState(null,'','gmail-codes.html'); showView(); });
-      document.getElementById('edu-btn').onclick=()=>{
-        const v=document.getElementById('edu-email').value.trim();
-        document.getElementById('edu-out').innerHTML = v ? '<div class="alert amber">Edu Mail Read is not available yet — Edu inboxes are held in the seller\'s private mail system, so this reader is still being built. For Hotmail/Outlook accounts, <b>Get Inbox Message</b> is live.</div>' : '<div class="alert red">Enter an email address first.</div>';
-      };
       document.getElementById('inbox-btn').onclick=async()=>{
         const v=document.getElementById('inbox-input').value.trim();
         const out=document.getElementById('inbox-out');
@@ -1102,116 +1094,6 @@ if(PAGE==='gmail-codes'){
         }
         btn.disabled=false; btn.innerHTML=oldBtn;
       };
-      hideLoading();
-    })();
-  }
-}
-
-if(PAGE==='icloud'){
-  if(requireAuth()){
-    (async()=>{
-      showLoading();
-      await Promise.all([loadSettings(), loadCatalogue(), loadUserData()]);
-      renderChrome('icloud.html');
-      /* Real data: addresses come from the user's real iCloud orders.
-         Each delivered stock line is "address|app-specific-password"
-         (the password part is what lets the backend read the inbox). */
-      const p = PRODS.find(x=>x.cat==='icloud-facebook-20-min-otp-warranty') || { id:null, slug:null, name:'iCloud Email OTP', cat:'icloud-facebook-20-min-otp-warranty', price:3.81, stock:0 };
-      document.getElementById('ic-price').textContent = fmt(p.price);
-      const stockEl = document.getElementById('ic-stock');
-      if(p.stock>0){ stockEl.textContent='In stock'; stockEl.className='ic-instock'; } else { stockEl.textContent='Out of stock'; stockEl.className='ic-outstock'; }
-      const buyBtn = document.getElementById('ic-buy');
-      if(p.stock>0 && p.slug){
-        buyBtn.onclick=()=>{ location.href='product.html?slug='+p.slug; };
-      } else {
-        buyBtn.disabled = true;
-      }
-      const IC = [];
-      S.orders.filter(o=>o.cat==='icloud-facebook-20-min-otp-warranty').forEach(o=>{
-        (o.items||[]).forEach((line,idx)=>{
-          const parts = String(line).split('|').map(s=>s.trim());
-          const addr = parts[0] || '';
-          if(!addr || !addr.includes('@')) return;
-          const bought = new Date(o.date).getTime();
-          IC.push({ key:o.id+':'+idx, address:addr, pass:parts[1]||'', bought:o.date,
-            status:(Date.now()-bought < 20*60*1000) ? 'Open' : 'Closed',
-            lastFetch:null });
-        });
-      });
-      const dtStr = iso => { const d=new Date(iso); return todayStr(d) + ', ' + d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
-      const escH = s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-      function draw(){
-        const sel = new URLSearchParams(location.search).get('id');
-        const a = sel ? IC.find(x=>x.key===sel) : null;
-        const listView = document.getElementById('ic-list-view');
-        const detailView = document.getElementById('ic-detail-view');
-        if(!a){
-          listView.style.display='block'; detailView.style.display='none';
-          document.getElementById('ic-list').innerHTML = IC.map(x=>`<a class="ic-row" href="icloud.html?id=${encodeURIComponent(x.key)}"><span class="ic-row-main"><span class="ic-row-addr">${escH(x.address)}</span><span class="ic-row-meta">${x.status} &nbsp;·&nbsp; ${dtStr(x.bought)}</span></span><span class="ic-row-code">${x.lastFetch && x.lastFetch.code ? escH(x.lastFetch.code) : '—'}</span></a>`).join('') || '<p class="muted" style="margin:.4rem 0 0">No addresses yet — buy an iCloud address above and it will appear here.</p>';
-          return;
-        }
-        listView.style.display='none'; detailView.style.display='block';
-        document.title = 'iCloud code · ' + SITE_NAME;
-        const open = a.status==='Open';
-        const lf = a.lastFetch;
-        const codeShown = lf && lf.code ? lf.code : '—';
-        const senderName = lf && lf.from ? lf.from.replace(/<[^>]*>/g,'').trim() : '';
-        document.getElementById('ic-detail').innerHTML = `
-          <div class="ic-detail-top"><a class="ic-backlink" href="icloud.html">← Back to iCloud Mail</a><a class="ic-backlink" href="icloud.html">All iCloud addresses</a></div>
-          <h2 class="ic-addr-h">${escH(a.address)}</h2>
-          <span class="ic-status ${open?'open':'closed'}">${a.status}</span>
-          ${open
-            ? '<p class="ic-notice">This address is within its 20-minute window — Refresh inbox and Copy All are active.</p>'
-            : `<p class="ic-notice">This address closed on ${dtStr(a.bought)} — it stays read-only.</p>`}
-          <div class="card ic-code-card">
-            <div><div class="ic-code-lbl">Latest code</div><div class="ic-code">${escH(codeShown)}</div></div>
-            <button class="ic-outline-btn" id="ic-copycode"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy code</button>
-          </div>
-          <div class="ic-under-row">
-            <button class="ic-outline-btn" id="ic-copyaddr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy address</button>
-            ${open?'<button class="btn" id="ic-refresh">Refresh inbox</button><button class="ic-outline-btn" id="ic-copyall">Copy All</button>':''}
-          </div>
-          <div id="ic-fetch-out"></div>
-          <h3 class="ic-emails-h">Emails</h3>
-          ${lf && (lf.from || lf.subject) ? `
-          <div class="card ic-mail-card">
-            <div class="ic-mail-row">
-              <span class="ic-mail-avatar">${escH((senderName || '?').charAt(0).toUpperCase())}</span>
-              <span class="ic-mail-main"><b>${escH(senderName || 'Unknown sender')}</b><span class="ic-mail-subj">${escH(lf.subject || '')}</span></span>
-              <span class="ic-mail-time">${escH(lf.receivedAt || '')}</span>
-            </div>
-          </div>` : '<p class="muted">No emails loaded yet — press Refresh inbox to read the latest mail.</p>'}
-        `;
-        document.getElementById('ic-copycode').onclick=()=>{ if(lf && lf.code) copyText(lf.code,'Code copied'); else toast('No code yet — refresh the inbox first'); };
-        document.getElementById('ic-copyaddr').onclick=()=>copyText(a.address,'Address copied');
-        const ca=document.getElementById('ic-copyall'); if(ca) ca.onclick=()=>copyText(a.address + (lf && lf.code ? ' — Code: ' + lf.code : ''),'Copied all');
-        const rf=document.getElementById('ic-refresh');
-        if(rf) rf.onclick=async()=>{
-          const out=document.getElementById('ic-fetch-out');
-          if(!a.pass){
-            out.innerHTML='<div class="alert amber">This address was delivered without an app-specific password, so its inbox cannot be read automatically. Stock lines for iCloud must be in the format: address|app-specific-password</div>';
-            return;
-          }
-          rf.disabled=true; const old=rf.textContent; rf.textContent='Reading…';
-          out.innerHTML='<div class="alert amber">Reading the iCloud inbox on the server…</div>';
-          try{
-            const r=await fetch(SB_URL+'/functions/v1/fetch-inbox',{ method:'POST', headers:SB_H, body:JSON.stringify({ mode:'icloud', email:a.address, password:a.pass }) });
-            const d=await r.json().catch(()=>({ ok:false, error:'Unexpected reply from the mail server.' }));
-            if(d && d.ok){
-              a.lastFetch={ code:d.code||null, from:d.from||'', subject:d.subject||'', receivedAt:d.receivedAt||'', message:d.message||'' };
-              draw();
-              toast(d.code ? 'Code found' : (d.message || 'No code in the newest messages'));
-            } else {
-              out.innerHTML=`<div class="alert red">${escH((d && d.error) || 'Could not read the inbox.')}</div>`;
-              rf.disabled=false; rf.textContent=old;
-            }
-          }catch(e){
-            out.innerHTML='<div class="alert red">Could not reach the mail server. Check your connection and try again.</div>';
-            rf.disabled=false; rf.textContent=old;
-          }
-        };
-      }
-      draw();
       hideLoading();
     })();
   }
