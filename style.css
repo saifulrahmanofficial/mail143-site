@@ -1,4 +1,4 @@
-/* Mail143 — static demo store, styled after the reference spec */
+/* Mail & IP Store — static demo store, styled after the reference spec */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --blue:#2563eb; --blue-dark:#1d4ed8; --blue-nav:#1e40af;
@@ -145,3 +145,36 @@ iframe.emailframe{width:100%;height:340px;border:1px solid var(--border);border-
 code{background:#f1f5f9;padding:.1rem .35rem;border-radius:.3rem;font-size:.9em}
 .endpoint{border:1px solid var(--border);border-radius:.6rem;padding:.7rem .9rem;margin-bottom:.5rem;background:#fff}
 .endpoint b{color:var(--blue-dark)}
+
+/* ---------- admin panel ---------- */
+.adm-sec{display:none}
+.adm-sec.active{display:block}
+.adm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin-bottom:1rem}
+.adm-form label{font-weight:600;font-size:.88rem;display:flex;flex-direction:column;gap:.3rem}
+.mini-btn{border:1px solid var(--border);background:#fff;border-radius:.4rem;padding:.25rem .6rem;font-weight:700;font-size:.82rem}
+.mini-btn:hover{border-color:var(--blue);color:var(--blue)}
+.mini-btn.danger:hover{border-color:var(--red);color:var(--red)}
+.mini-btn:disabled{opacity:.45;cursor:not-allowed}
+.method img.mlogo{height:26px;display:block;margin-bottom:.3rem}
+
+/* ---------- AUDIT2 additions: currency, category header, tools ---------- */
+.alert.amber{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.pcard .price.blue{color:var(--blue)}
+.pcard .price.purple{color:#7c3aed}
+.cathead{border-radius:.8rem;padding:.9rem 1.1rem;color:#fff;margin-bottom:1rem}
+.cur-strip{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:.6rem;padding:.6rem .9rem;margin:0 0 1rem;font-weight:600}
+.cur-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);align-items:flex-start;justify-content:center;z-index:200;padding:3rem 1rem}
+.cur-box{background:#fff;border-radius:.9rem;max-width:520px;width:100%;padding:1.2rem;max-height:80vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.cur-cols{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.04em;margin:.8rem 0 .2rem}
+.cur-row{display:flex;justify-content:space-between;gap:.6rem;padding:.55rem .4rem;border-bottom:1px solid var(--border);cursor:pointer}
+.cur-row:hover{background:#eff6ff}
+.cur-row.sel{background:#dbeafe;font-weight:700}
+.tool-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+a.tool-card{display:block;background:#fff;border:1px solid var(--border);border-radius:.8rem;padding:1rem;color:var(--text)}
+a.tool-card:hover{border-color:var(--blue);text-decoration:none}
+a.tool-card h4{margin-bottom:.3rem}
+
+/* Supabase loading overlay + empty states */
+.sb-loading{position:fixed;inset:0;background:rgba(255,255,255,.82);z-index:9999;display:flex;flex-direction:column;gap:.6rem;align-items:center;justify-content:center;font-weight:600;color:var(--text,#1f2937)}
+.sb-loading .sb-spin{font-size:2.2rem;animation:sbspin 1.1s linear infinite}
+@keyframes sbspin{to{transform:rotate(360deg)}}

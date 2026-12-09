@@ -1,15 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deposit History · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<title>Deposit History · Mail & IP Store</title><link rel="stylesheet" href="style.css"></head>
 <body data-page="deposit-history">
 <div id="app-header"></div>
 <main><div class="container">
   <div id="dh-alert"></div>
-  <h2 style="margin:.4rem 0 1rem">🧾 Deposit History</h2>
-  <div class="stat-grid" id="dh-stats"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem">
+    <h2 style="margin:.4rem 0">🧾 Deposit History</h2>
+    <span><a href="transactions.html">All transactions</a> &nbsp;<a class="btn" href="deposit.html">+ Add funds</a></span>
+  </div>
+  <div class="pills" id="dh-periods">
+    <button class="pill active" data-period="all">All time</button>
+    <button class="pill" data-period="today">Today</button>
+    <button class="pill" data-period="yesterday">Yesterday</button>
+    <button class="pill" data-period="7d">7 days</button>
+    <button class="pill" data-period="30d">30 days</button>
+  </div>
+  <h3 style="margin:.4rem 0">Received by wallet</h3>
+  <div class="stat-grid" id="dh-summary"></div>
+  <div id="dh-pending"></div>
   <div class="card">
-    <div class="searchrow"><div class="grow"><input id="dh-search" type="search" placeholder="Search Transaction ID or sender…"></div></div>
+    <div class="searchrow">
+      <div class="grow"><input id="dh-search" type="search" placeholder="Transaction ID or sender"></div>
+      <select id="dh-status" style="width:auto"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Completed</option><option>Rejected</option><option>Failed</option></select>
+      <select id="dh-wallet" style="width:auto"></select>
+      <label class="small muted">From <input id="dh-from" type="date" style="width:auto"></label>
+      <label class="small muted">Up to <input id="dh-to" type="date" style="width:auto"></label>
+      <button class="btn" id="dh-filter">Filter</button>
+      <button class="btn light" style="border:1px solid var(--border)" id="dh-reset">Reset</button>
+    </div>
     <table><thead><tr><th>#</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th><th>Date</th></tr></thead><tbody id="dh-rows"></tbody></table>
+    <p class="muted small" id="dh-page" style="margin-top:.6rem"></p>
   </div>
 </div></main>
 <div id="app-footer"></div>

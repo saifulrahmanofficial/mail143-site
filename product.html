@@ -1,14 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<title>Product · Mail & IP Store</title><link rel="stylesheet" href="style.css"></head>
 <body data-page="product">
 <div id="app-header"></div>
 <main><div class="container">
   <p class="muted" id="p-crumb" style="margin:.6rem 0"></p>
+  <div style="display:flex;justify-content:flex-end;margin:.2rem 0 .6rem"><input id="p-search" type="search" placeholder="Search all products" style="max-width:320px"></div>
+  <div class="offer-banner">
+    <span class="tag">EXCLUSIVE</span>
+    <div style="flex:1"><h2 id="p-banner-title">Mail & IP Store সাইটে সব ধরনের Gmail সার্ভিসের OTP পাওয়া যাচ্ছে।</h2>
+    <div class="small" id="p-banner-sub">All kinds of Gmail service OTPs are available — DM on Telegram to buy.</div></div>
+    <a class="btn light" id="p-banner-btn" href="https://t.me/H143CARE" target="_blank" rel="noopener">DM on Telegram to buy</a>
+  </div>
   <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:1rem;align-items:start" class="prod-layout">
     <div class="card" id="p-left"></div>
     <div class="card">
-      <h3>Place Your Order</h3>
+      <h3>Order</h3>
       <label class="small muted">Quantity</label>
       <div class="stepper" style="margin:.4rem 0 .8rem">
         <button id="q-minus">−</button><input id="qty" type="number" value="1" min="1"><button id="q-plus">+</button>
@@ -19,8 +26,8 @@
       <p class="small" id="p-balance" style="margin-top:.6rem"></p>
     </div>
   </div>
-  <h3 style="margin:.6rem 0">More in this category</h3>
-  <div class="grid" id="more-cat"></div>
+  <h3 style="margin:.6rem 0" id="more-head">More in this category</h3>
+  <div class="card" id="more-cat"></div>
 </div></main>
 <style>@media(max-width:820px){.prod-layout{grid-template-columns:1fr!important}}</style>
 <div id="app-footer"></div>

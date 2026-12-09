@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Orders · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<title>My Orders · Mail & IP Store</title><link rel="stylesheet" href="style.css"></head>
 <body data-page="orders">
 <div id="app-header"></div>
 <main><div class="container">
@@ -9,12 +9,14 @@
   </div>
   <div class="card">
     <div class="searchrow">
-      <div class="grow"><input id="ord-search" type="search" placeholder="Search order # or product…"></div>
-      <select id="ord-status" style="width:auto"><option value="">All statuses</option><option>Completed</option><option>Pending</option></select>
+      <div class="grow"><input id="ord-search" type="search" placeholder="Search order # or product"></div>
+      <select id="ord-status" style="width:auto"><option value="">All statuses</option><option>Pending</option><option>Pre-order</option><option>Completed</option><option>Failed</option><option>Refunded</option></select>
       <select id="ord-product" style="width:auto"></select>
+      <button class="btn" id="ord-filter">Filter</button>
+      <button class="btn light" style="border:1px solid var(--border)" id="ord-reset">Reset</button>
     </div>
     <table><thead><tr><th>Order</th><th>Product</th><th>Qty</th><th>Unit</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="ord-rows"></tbody></table>
-    <p class="muted small" style="margin-top:.5rem">Showing up to 25 per page (demo).</p>
+    <p class="muted small" id="ord-page" style="margin-top:.5rem"></p>
   </div>
 </div></main>
 <div id="app-footer"></div>

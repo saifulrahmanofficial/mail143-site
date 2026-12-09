@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard · Mail143</title><link rel="stylesheet" href="style.css"></head>
+<title>Dashboard · Mail & IP Store</title><link rel="stylesheet" href="style.css"></head>
 <body data-page="dashboard">
 <div id="app-header"></div>
 <main><div class="container">
   <div id="welcome"></div>
   <div class="offer-banner">
     <span class="tag">EXCLUSIVE</span>
-    <div style="flex:1"><h2>Mail143 সাইটে সব ধরনের Gmail সার্ভিসের OTP পাওয়া যাচ্ছে।</h2>
-    <div class="small">All kinds of Gmail service OTPs are available — DM on Telegram to buy.</div></div>
-    <a class="btn light" href="https://t.me/H143CARE" target="_blank" rel="noopener">DM on Telegram to buy</a>
+    <div style="flex:1"><h2 id="dash-banner-title">Mail & IP Store সাইটে সব ধরনের Gmail সার্ভিসের OTP পাওয়া যাচ্ছে।</h2>
+    <div class="small" id="dash-banner-sub">All kinds of Gmail service OTPs are available — DM on Telegram to buy.</div></div>
+    <a class="btn light" id="dash-banner-btn" href="https://t.me/H143CARE" target="_blank" rel="noopener">DM on Telegram to buy</a>
   </div>
   <div class="searchrow">
-    <div class="grow"><input id="dash-search" type="search" placeholder="Search products ( / )"></div>
+    <div class="grow"><input id="dash-search" type="search" placeholder="Search products or domains"></div>
     <select id="dash-sort" style="width:auto">
       <option value="featured">Featured</option>
       <option value="low">Price: Low to High</option>
@@ -24,6 +24,7 @@
   </div>
   <div class="muted small" id="match-note"></div>
   <div class="pills" id="dash-pills"></div>
+  <div class="cathead" id="dash-cathead" style="display:none"></div>
   <div class="grid" id="dash-grid"></div>
 </div></main>
 <div id="app-footer"></div>
