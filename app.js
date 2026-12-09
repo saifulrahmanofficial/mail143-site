@@ -1073,6 +1073,8 @@ if(PAGE==='gmail-codes'){
             out.innerHTML=`<div class="alert green">Latest code for this account: <b style="font-size:1.25rem">${escX(d.code)}</b>${d.from?` — from ${escX(d.from)}`:''}${d.subject?`<br><span style="font-weight:500">${escX(d.subject)}</span>`:''}</div>`;
           } else if(d && d.ok){
             out.innerHTML=`<div class="alert amber">${escX(d.message || 'No verification code found in the newest messages.')}</div>`;
+          } else if(d && d.reason==='format'){
+            out.innerHTML='<div class="alert amber">This account line format is not supported by this tool yet — please paste the full line exactly as delivered in your order.</div>';
           } else {
             out.innerHTML='<div class="alert red">This mail could not be read. The account may be expired or the line is invalid — please check the account line and try again.</div>';
           }
