@@ -286,6 +286,18 @@ async function setUserBalance(email, newBalance){
 }
 
 /* ---------------- shared chrome ---------------- */
+function renderAdminChrome(){
+  applySettings();
+  const hdr = document.getElementById('app-header');
+  if(hdr){
+    hdr.innerHTML = `
+    <div class="adm-topbar"><div class="adm-topbar-inner">
+      <span class="adm-brand"><img src="assets/logo.webp" alt=""><span>${SITE_NAME}</span><em>ADMIN</em></span>
+      <span class="spacer"></span>
+      <a class="adm-store-link" href="index.html">View Store →</a>
+    </div></div>`;
+  }
+}
 function renderChrome(active){
   applySettings();
   const hdr = document.getElementById('app-header');
@@ -1080,7 +1092,7 @@ if(PAGE==='admin'){
     (async()=>{
       showLoading();
       await Promise.all([loadSettings(), loadCatalogue(), loadMethods()]);
-      renderChrome('');
+      renderAdminChrome();
       document.title = 'Admin Panel · ' + SITE_NAME;
       const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
       let ADM = { orders:[], deposits:[], users:[] };
@@ -1204,7 +1216,7 @@ if(PAGE==='admin'){
           const u=await fetchUserRow(d.email); const bal=u?(Number(u.balance)||0):0; const nb=Math.round((bal+amt)*100)/100;
           await sbPatch('app_users','email=eq.'+enc(d.email),{balance:nb});
           await sbInsert('transactions',{ email:d.email, type:'Deposit', description:'Deposit via '+d.method+' (approved in admin)', method:d.method, amount:amt, status:'Completed' });
-          if(S.user && S.user.email===d.email){ S.balance=nb; renderChrome(''); }
+          if(S.user && S.user.email===d.email){ S.balance=nb; renderAdminChrome(); }
           d.status='Approved'; renderAdminDeposits(); toast('Deposit #'+d.id+' approved — wallet credited '+fmt(amt)); });
         document.querySelectorAll('[data-drej]').forEach(b=>b.onclick=async()=>{ const d=ADM.deposits.find(x=>String(x.id)===String(b.dataset.drej)); if(!d||d.status==='Rejected') return;
           const amt=Math.round(Number(d.amount)*100)/100;
@@ -1212,7 +1224,7 @@ if(PAGE==='admin'){
             const u=await fetchUserRow(d.email); const bal=u?(Number(u.balance)||0):0; const nb=Math.round((bal-amt)*100)/100;
             await sbPatch('app_users','email=eq.'+enc(d.email),{balance:nb});
             await sbInsert('transactions',{ email:d.email, type:'Deposit', description:'Deposit #'+d.id+' rejected — reversal', method:d.method, amount:-amt, status:'Completed' });
-            if(S.user && S.user.email===d.email){ S.balance=nb; renderChrome(''); }
+            if(S.user && S.user.email===d.email){ S.balance=nb; renderAdminChrome(); }
           }
           await sbPatch('deposits','id=eq.'+enc(d.id),{status:'Rejected'});
           d.status='Rejected'; renderAdminDeposits(); toast('Deposit #'+d.id+' rejected'); });
@@ -1238,7 +1250,7 @@ if(PAGE==='admin'){
       /* ----- users ----- */
       function renderUsers(){
         document.getElementById('au-list').innerHTML = ADM.users.map((u,i)=>`<tr><td><b>${esc(u.email)}</b>${S.user&&u.email===S.user.email?' <span class="badge blue">you</span>':''}</td><td>${esc(monthYear(u.created_at))}</td><td><b>${fmt(u.balance)}</b></td><td style="white-space:nowrap"><input type="number" step="any" placeholder="± amount" style="width:120px" data-uinput="${i}"> <button class="mini-btn" data-uadj="${i}">Apply</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No users.</td></tr>';
-        document.querySelectorAll('[data-uadj]').forEach(b=>b.onclick=async()=>{ const i=+b.dataset.uadj; const inp=document.querySelector('[data-uinput="'+i+'"]'); const d=parseFloat(inp&&inp.value)||0; if(!d){ toast('Enter a +/− amount first'); return; } const u=ADM.users[i]; const nb=Math.round(((Number(u.balance)||0)+d)*100)/100; await sbPatch('app_users','email=eq.'+enc(u.email),{balance:nb}); u.balance=nb; if(S.user&&u.email===S.user.email){ S.balance=nb; renderChrome(''); } renderUsers(); renderAdminStats(); toast('Balance updated for '+u.email); });
+        document.querySelectorAll('[data-uadj]').forEach(b=>b.onclick=async()=>{ const i=+b.dataset.uadj; const inp=document.querySelector('[data-uinput="'+i+'"]'); const d=parseFloat(inp&&inp.value)||0; if(!d){ toast('Enter a +/− amount first'); return; } const u=ADM.users[i]; const nb=Math.round(((Number(u.balance)||0)+d)*100)/100; await sbPatch('app_users','email=eq.'+enc(u.email),{balance:nb}); u.balance=nb; if(S.user&&u.email===S.user.email){ S.balance=nb; renderAdminChrome(); } renderUsers(); renderAdminStats(); toast('Balance updated for '+u.email); });
       }
       /* ----- settings ----- */
       function fillSettings(){ document.getElementById('set-name').value=SETTINGS.site_name||''; document.getElementById('set-tg').value=SETTINGS.support_telegram||''; document.getElementById('set-banner').value=SETTINGS.banner_title||''; document.getElementById('set-bannersub').value=SETTINGS.banner_small||''; document.getElementById('set-pass').value=SETTINGS.admin_pass||''; }
@@ -1252,7 +1264,7 @@ if(PAGE==='admin'){
         };
         await sbPatch('settings', 'id=eq.1', body);
         SETTINGS = Object.assign({}, SETTINGS, body);
-        applySettings(); renderChrome(''); document.title='Admin Panel · '+SITE_NAME; toast('Settings saved — storefront updated');
+        applySettings(); renderAdminChrome(); document.title='Admin Panel · '+SITE_NAME; toast('Settings saved — storefront updated');
       };
       /* ----- password gate ----- */
       let admUnlocked=false;

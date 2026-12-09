@@ -617,6 +617,15 @@ body[data-page="deposit"] .dep-rempty{padding:18px 0;text-align:center;color:#6B
 @media(max-width:480px){body[data-page="deposit"] #dep-amount{font-size:36px}body[data-page="deposit"] .dep-head h1{font-size:26px}}
 @media(max-width:380px){body[data-page="deposit"] .dep-methods{grid-template-columns:1fr}}
 
+/* Admin top bar — the admin area has its OWN minimal chrome (no store nav/wallet/bottom bar) */
+.adm-topbar{background:linear-gradient(90deg,#2563EB,#1E40AF);color:#fff}
+.adm-topbar-inner{max-width:1536px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;gap:12px}
+.adm-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
+.adm-brand img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.adm-brand em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px}
+.adm-store-link{color:#fff;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.45);padding:7px 14px;border-radius:999px;white-space:nowrap}
+.adm-store-link:hover{background:rgba(255,255,255,.12)}
+
 /* Responsive fit — any DPI / any width: nothing overflows sideways, content stays centered */
 body{overflow-x:clip}
 .btn{white-space:nowrap}
