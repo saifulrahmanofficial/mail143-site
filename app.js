@@ -16,7 +16,7 @@ const SESSION_KEY = 'mailipstore_session';
 const DEMO_KEY = 'mailipstore_demo_v3';
 
 let SITE_NAME = 'Mail & IP Store';
-let SUPPORT_TG = 'https://t.me/H143CARE';
+let SUPPORT_TG = 'https://t.me/mailipstoreofficialssaport_bot';
 
 /* ---------------- Supabase REST helpers ---------------- */
 const SB_H = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
@@ -41,7 +41,7 @@ const sbDelete = (table, q) => sbReq(table + '?' + q, { method:'DELETE' });
 const enc = encodeURIComponent;
 
 /* ---------------- settings (Supabase row id=1) ---------------- */
-let SETTINGS = { id:1, site_name:'Mail & IP Store', support_telegram:'@H143CARE', banner_small:'All kinds of Gmail service OTPs are available — DM on Telegram to buy.', banner_title:'Mail & IP Store সাইটে সব ধরনের Gmail সার্ভিসের OTP পাওয়া যাচ্ছে।' };
+let SETTINGS = { id:1, site_name:'Mail & IP Store', support_telegram:'', banner_small:'MAIL & IP STORE PROVIDES OTPS FOR ALL TYPES OF GMAIL SERVICE', banner_title:'Mail & IP Store-এ সব ধরনের Gmail সার্ভিসের OTP পাওয়া যাচ্ছে।' };
 function tgUrl(v){
   v = String(v || '').trim();
   if(!v) return SUPPORT_TG;
@@ -292,7 +292,7 @@ function renderChrome(active){
   if(hdr){
     hdr.innerHTML = `
     <div class="topbar"><div class="topbar-inner">
-      <a class="logo" href="dashboard.html"><img class="logo-img" src="assets/logo.webp" alt="">${SITE_NAME}</a>
+      <a class="logo" href="dashboard.html"><img class="logo-img" src="assets/logo.webp" alt=""><span class="logo-full">${SITE_NAME}</span><span class="logo-short">M&amp;IP Store</span></a>
       <div class="spacer"></div>
       <button class="wallet-pill" onclick="location.href='deposit.html'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 1 0-4h14v4"/><path d="M4 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1"/><circle cx="16.5" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg> ${fmtWallet()}</button>
       <button class="currency-btn" id="cur-btn" title="Show prices in another currency"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg> ${CUR} ▾</button>
@@ -310,10 +310,30 @@ function renderChrome(active){
     </div></div>
     <nav class="iconnav"><div class="iconnav-inner">
       ${[['dashboard.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span> Dashboard'],['deposit.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span> Deposit'],['orders.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> Orders'],['otp.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span> OTP Numbers'],['gmail-codes.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span> Gmail Codes'],['icloud.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .8-7.85A5.5 5.5 0 0 0 7.1 8.6 4.5 4.5 0 0 0 7 18.5z"/></svg></span> iCloud Mail'],['transactions.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg></span> Transactions'],['referrals.html','<span class="nicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg></span> Referrals']].map(([h,l])=>`<a href="${h}" class="${active===h?'active':''}">${l}</a>`).join('')}
-    </div></nav>`;
-    document.getElementById('acct-btn').onclick = e=>{ e.stopPropagation(); document.getElementById('acct-menu').classList.toggle('open'); };
-    document.addEventListener('click', ()=>{ const m=document.getElementById('acct-menu'); if(m) m.classList.remove('open'); });
+    </div></nav>
+    <nav class="mnav">
+      ${[['dashboard.html','Home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['otp.html','OTP','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg>'],['gmail-codes.html','Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
+    </nav>
+    <div class="mmenu" id="mmenu">
+      <div class="mm-email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.6" r="3.4"/><path d="M5.6 19.4c1.2-3 3.6-4.5 6.4-4.5s5.2 1.5 6.4 4.5"/></svg><span>${S.user ? S.user.email : ''}</span></div>
+      <div class="mm-grid">
+      ${[['dashboard.html','Dashboard','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'],['deposit.html','Deposit','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>'],['orders.html','Orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12h10.9l2.2-9.5H6"/></svg>'],['otp.html','OTP Numbers','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.8 10.8h6.4M8.8 13.6h4"/></svg>'],['gmail-codes.html','Gmail Codes','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>'],['icloud.html','iCloud Mail','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.6zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg>'],['transactions.html','Transactions','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>'],['referrals.html','Referrals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.9c2 .6 3.2 2.1 3.7 4.6"/></svg>'],['accounts.html','My Accounts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8\" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>'],['deposit-history.html','Deposit History','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2.3-2.3M12 7.5V12l3 2"/></svg>'],['profile.html','Profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.8 20.2c.9-3.1 3.3-4.7 6.2-4.7 1.2 0 2.3.3 3.2.8"/><circle cx="17.8" cy="17.8" r="3.2"/><path d="M17.8 15.9v1.9l1.4 1"/></svg>']].map(([h,l,ic])=>`<a href="${h}" class="${active===h?'active':''}">${ic}<span>${l}</span></a>`).join('')}
+      ${isAdmin() ? '<a href="admin.html">🛠<span>Admin Panel</span></a>' : ''}
+      </div>
+      <button class="mm-logout" id="mmenu-logout"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Logout</button>
+    </div>`;
+    document.getElementById('acct-btn').onclick = e=>{
+      e.stopPropagation();
+      if(window.matchMedia('(max-width:760px)').matches){
+        const mm=document.getElementById('mmenu'); const was=mm.classList.contains('open');
+        mm.classList.toggle('open'); e.currentTarget.classList.toggle('open', !was);
+      } else {
+        document.getElementById('acct-menu').classList.toggle('open');
+      }
+    };
+    document.addEventListener('click', ()=>{ const m=document.getElementById('acct-menu'); if(m) m.classList.remove('open'); const mm=document.getElementById('mmenu'); if(mm){ mm.classList.remove('open'); const b=document.getElementById('acct-btn'); if(b) b.classList.remove('open'); } });
     document.getElementById('logout-link').onclick = e=>{ e.preventDefault(); setSession(null); location.href='index.html'; };
+    const _ml=document.getElementById('mmenu-logout'); if(_ml) _ml.onclick = ()=>{ setSession(null); location.href='index.html'; };
     /* currency modal (AUDIT2: Currency) */
     let cm=document.getElementById('cur-modal');
     if(!cm){
@@ -387,9 +407,14 @@ function emptyState(msg){
   return `<div class="card" style="grid-column:1/-1;text-align:center;padding:2rem 1rem"><div style="color:#9db8dd"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-5l-2 3h-6l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg></div><h3 style="margin:.4rem 0">No products yet</h3><p class="muted">${msg || 'Products will appear here as soon as they are added to the store.'}</p></div>`;
 }
 function renderGrid(el, list){ el.innerHTML = list.length ? list.map(productCard).join('') : emptyState(); }
+function pillIcon(slug){
+  if((slug||'').includes('gmail')) return '<span class="pill-ic g">G</span>';
+  if((slug||'').includes('edu')) return '<span class="pill-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 13.4 11 3.8A2 2 0 0 0 9.6 3.2H4a1 1 0 0 0-1 1v5.6c0 .5.2 1 .6 1.4l9.6 9.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"/></svg></span>';
+  return '<span class="pill-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg></span>';
+}
 function renderPills(el, activeCat){
-  el.innerHTML = `<button class="pill ${!activeCat?'active':''}" data-cat="">All</button>` +
-    CATS.map(c=>`<button class="pill ${activeCat===c.slug?'active':''}" data-cat="${c.slug}">${c.name}</button>`).join('');
+  el.innerHTML = `<button class="pill ${!activeCat?'active':''}" data-cat="">${pillIcon('')}All</button>` +
+    CATS.map(c=>`<button class="pill ${activeCat===c.slug?'active':''}" data-cat="${c.slug}">${pillIcon(c.slug)}${c.name}</button>`).join('');
   el.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{ location.search = b.dataset.cat ? '?cat='+b.dataset.cat : ''; });
 }
 
@@ -491,43 +516,58 @@ if(PAGE==='product'){
       if(_pbt && SETTINGS.banner_title) _pbt.textContent = SETTINGS.banner_title;
       if(_pbs && SETTINGS.banner_small) _pbs.textContent = SETTINGS.banner_small;
       if(_pbb) _pbb.href = SUPPORT_TG;
-      const _ps=document.getElementById('p-search'); if(_ps) _ps.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=_ps.value.trim(); location.href='dashboard.html'+(v?'?q='+encodeURIComponent(v):''); } });
+      const _pbd=document.getElementById('p-banner-badge');
+      if(_pbd){ const _tg=String(SETTINGS.support_telegram||'').trim(); if(_tg){ _pbd.textContent=_tg; _pbd.style.display=''; } else { _pbd.style.display='none'; } }
       const p = bySlug(new URLSearchParams(location.search).get('slug'));
       if(!p){
-        document.getElementById('p-left').innerHTML = '<h2 style="margin:.2rem 0">Product not found</h2><p class="muted">This product is not available in the store right now.</p>';
-        document.getElementById('p-crumb').textContent = 'Store';
+        document.getElementById('p-left').innerHTML = '<div class="card"><h2 style="margin:.2rem 0">Product not found</h2><p class="muted">This product is not available in the store right now.</p></div>';
+        document.getElementById('p-crumb').innerHTML = '<a class="crumb-store" href="dashboard.html">Store</a>';
         document.getElementById('buy-btn').disabled = true;
         document.getElementById('more-head').textContent = 'More products';
-        document.getElementById('more-cat').innerHTML = '<p class="muted">No products yet.</p>';
+        document.getElementById('more-cat').innerHTML = '<p class="muted more-empty">No products yet.</p>';
         hideLoading();
         return;
       }
-      document.getElementById('p-crumb').innerHTML = `Store › <a href="dashboard.html?cat=${p.cat}">${catName(p.cat)}</a> › ${p.name}`;
+      document.getElementById('p-crumb').innerHTML = `<a class="crumb-store" href="dashboard.html">Store</a><span class="crumb-sep">›</span><a class="crumb-cat" href="dashboard.html?cat=${p.cat}">${catName(p.cat)}</a><span class="crumb-sep">›</span><span class="crumb-cur">${p.name}</span>`;
+      const aboutLines = [].concat(p.bullets||[], p.features||[]);
+      const aboutHtml = (aboutLines.length ? aboutLines : ['High Quality','Instant Delivery','Secure Access']).map(b=>`<div>${b}</div>`).join('');
       document.getElementById('p-left').innerHTML = `
-        <div style="font-size:3rem;color:#ec4899">👑</div><h1 style="margin:.4rem 0">${p.name}</h1>
-        <div class="muted"><a href="dashboard.html?cat=${p.cat}">${catName(p.cat)}</a></div>
-        <div style="margin:.6rem 0"><span class="badge green">Available</span> ${p.preorder?'<span class="badge amber">Pre-order</span>':''}</div>
-        <div style="font-size:1.6rem;font-weight:800;color:var(--blue)">${fmtPrice(p.price)} <span class="small muted" style="font-weight:600">per account</span></div>
-        <div class="stat-grid" style="margin-top:.8rem">
-          <div class="stat-card"><div class="lbl">Stock</div><div class="num" style="color:#059669;font-size:1.05rem">${p.stock.toLocaleString()} available</div></div>
-          <div class="stat-card"><div class="lbl">Delivery</div><div class="num" style="font-size:1.05rem">${p.preorder?'Manual (Pre-order)':'Instant'}</div></div>
-          ${p.domain?`<div class="stat-card"><div class="lbl">Domain</div><div class="num" style="font-size:1.05rem">${p.domain}</div></div>`:''}
+        <div class="card pp-main ${cardTheme(p.cat)}">
+          <div class="pp-head">
+            <div class="pp-tile">${p.icon}</div>
+            <div class="pp-title"><h1 class="pp-name">${p.name}</h1><div class="pp-cat">${catName(p.cat)}</div></div>
+          </div>
+          <div class="pp-price">${fmtPrice(p.price)}<span class="pp-peracct">per account</span></div>
+          <div class="pp-stats">
+            <div class="pp-stat"><div class="pp-slabel">Stock</div><div class="pp-sval pp-stock">${p.stock.toLocaleString()} available</div></div>
+            <div class="pp-stat"><div class="pp-slabel">Delivery</div><div class="pp-sval">${p.preorder?'Manual (Pre-order)':'Instant'}</div></div>
+            ${p.domain?`<div class="pp-stat"><div class="pp-slabel">Domain</div><div class="pp-sval pp-mono">${p.domain}</div></div>`:''}
+          </div>
         </div>
-        <h4 style="margin-top:1rem">About this product</h4>
-        <p class="checks" style="color:var(--muted);line-height:1.7">${(p.bullets&&p.bullets.length)?p.bullets.map(b=>'• '+b).join('<br>')+((p.features&&p.features.length)?'<br>'+p.features.map(f=>'<span class="ck"></span>'+f).join('<br>'):''):'<span class="ck"></span>High Quality<br><span class="ck"></span>Instant Delivery<br><span class="ck"></span>Secure Access'}</p>
-        <h4 style="margin-top:1rem">Share this product</h4>
-        <div class="copyrow" style="justify-content:space-between"><span class="small" style="overflow:hidden;text-overflow:ellipsis">${location.href}</span><button id="share-copy">Copy link</button></div>
-        <div style="display:flex;gap:.5rem;margin-top:.4rem"><a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+' '+location.href)}">WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="${SUPPORT_TG}">Telegram</a><a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}">Facebook</a></div>`;
-      const _sc=document.getElementById('share-copy'); _sc.onclick=()=>{ copyText(location.href,'Link copied'); _sc.textContent='Copied!'; setTimeout(()=>_sc.textContent='Copy link',1500); };
+        <div class="card pp-about">
+          <h4 class="pp-h">About this product</h4>
+          <div class="pp-lines">${aboutHtml}</div>
+        </div>
+        <div class="card pp-share">
+          <h4 class="pp-h">Share this product</h4>
+          <div class="share-row">
+            <input class="share-link" type="text" readonly value="${location.href}">
+            <button class="share-copy" id="share-copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy link</button>
+          </div>
+          <div class="share-social">
+            <a class="sh-btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+' '+location.href)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> WhatsApp</a>
+            <a class="sh-btn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(p.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.4 18.8 19c-.23 1.03-.84 1.28-1.7.8l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.95.46l.34-4.87 8.86-8c.39-.34-.08-.53-.6-.19L6.6 13.1 1.88 11.63c-1.03-.32-1.05-1.03.21-1.52l18.43-7.1c.85-.32 1.6.19 1.38 1.39z"/></svg> Telegram</a>
+            <a class="sh-btn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg> Facebook</a>
+          </div>
+        </div>`;
+      const _sc=document.getElementById('share-copy'); const _scHtml=_sc.innerHTML; _sc.onclick=()=>{ copyText(location.href,'Link copied'); _sc.textContent='Copied!'; setTimeout(()=>{ _sc.innerHTML=_scHtml; },1500); };
       const qty=document.getElementById('qty'), sub=document.getElementById('subtotal'), tot=document.getElementById('total');
       function recalc(){ const n=Math.max(1,parseInt(qty.value)||1); sub.textContent=fmt(p.price*n); tot.textContent=fmt(p.price*n); }
       qty.addEventListener('blur',recalc); /* original recalculates on blur, not while typing */
-      document.getElementById('q-minus').onclick=()=>{ qty.value=Math.max(1,(parseInt(qty.value)||1)-1); recalc(); };
-      document.getElementById('q-plus').onclick=()=>{ qty.value=(parseInt(qty.value)||1)+1; recalc(); };
       recalc();
-      document.getElementById('p-balance').innerHTML = `Balance: <b>${fmt(S.balance)}</b> · <a href="deposit.html">Add funds</a>`;
+      document.getElementById('p-balance').innerHTML = `Balance ${fmt(S.balance)} · <a href="deposit.html">Add funds</a>`;
       document.getElementById('more-head').textContent = 'More in ' + catName(p.cat);
-      document.getElementById('more-cat').innerHTML = PRODS.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,6).map(x=>`<a class="feed-item" href="product.html?slug=${x.slug}" style="color:var(--text)"><span>${x.name}<br><span class="muted small">In stock</span></span><b>${fmtPrice(x.price)}</b></a>`).join('') || '<p class="muted">No more products in this category.</p>';
+      document.getElementById('more-cat').innerHTML = PRODS.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,6).map(x=>`<a class="more-item ${cardTheme(x.cat)}" href="product.html?slug=${x.slug}"><span class="mi-tile">${x.icon}</span><span class="mi-main"><span class="mi-name">${x.name}</span><span class="mi-stock${x.stock>0?'':' out'}">${x.stock>0?'In stock':'Out of stock'}</span></span><span class="mi-price">${fmtPrice(x.price)}</span></a>`).join('') || '<p class="muted more-empty">No more products in this category.</p>';
       document.getElementById('buy-btn').onclick = async ()=>{
         const n=Math.max(1,parseInt(qty.value)||1);
         /* re-fetch the product fresh from Supabase */
