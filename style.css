@@ -565,6 +565,30 @@ body[data-page="product"] #buy-btn:disabled{opacity:.55}
 .mi-price{font-size:14px;font-weight:700;color:#111827;flex:none}
 .more-empty{grid-column:1/-1}
 
+/* ---------- API docs — structure from original hotmail143 /api/docs ---------- */
+.api-badges{display:flex;gap:8px;margin-bottom:10px}
+.api-badge{background:#f3f4f6;color:#4b5563;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.api-title{font-size:26px;font-weight:800;color:#111827;margin:0 0 8px}
+.api-desc{font-size:15px;color:#374151;margin:0 0 16px}
+.api-base{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f9fafb;border:1px solid #e5e7eb;border-radius:9px;padding:12px 14px;margin-bottom:6px}
+.api-base-lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#6b7280}
+.api-base code{font-size:13.5px;color:#1f2937;word-break:break-all}
+.api-env{margin-left:auto;font-size:12px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:3px 10px}
+.api-p{font-size:14.5px;color:#374151;line-height:1.65;margin:0 0 10px}
+.api-p code{background:#f3f4f6;border-radius:5px;padding:1px 6px;font-size:13px}
+.api-code{background:#111827;color:#e5e7eb;border-radius:9px;padding:14px 16px;font-size:13px;line-height:1.6;overflow-x:auto;margin:0 0 12px;white-space:pre}
+.api-sec{margin-top:18px}
+.api-sec-h{font-size:19px;font-weight:800;color:#111827;margin:0 0 4px}
+.api-sec-sub{font-size:14px;color:#6b7280;margin:0 0 12px;line-height:1.55}
+.api-ep{display:flex;align-items:baseline;gap:12px;padding:10px 2px;border-top:1px solid #f3f4f6;flex-wrap:wrap}
+.api-m{font-size:12px;font-weight:800;letter-spacing:.03em;flex:none;width:38px}
+.api-m.get{color:#2563eb}
+.api-m.post{color:#16a34a}
+.api-ep code{font-size:14px;color:#111827;font-weight:600}
+.api-ep-d{font-size:13.5px;color:#6b7280;flex:1;min-width:200px}
+.api-ep.dep code{text-decoration:line-through;color:#9ca3af}
+.api-models{font-size:13.5px;color:#4b5563;line-height:1.9}
+
 /* ---------- Static pages — MEASURED structure from original hotmail143 ---------- */
 .static-wrap{max-width:784px;margin:0 auto}
 .static-card{padding:32px;border-radius:12px}
