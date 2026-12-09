@@ -805,16 +805,38 @@ if(PAGE==='orders'){
       renderChrome('orders.html');
       const prods=[...new Set(S.orders.map(o=>o.name))];
       const sel=document.getElementById('ord-product'); sel.innerHTML='<option value="">All products</option>'+prods.map(n=>`<option>${n}</option>`).join('');
+      const PER=25;
+      let page=1, applied={q:'',st:'',pr:''};
+      const eyeSvg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const dlSvg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4.5 20.5h15"/></svg>';
+      const chkSvg='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8.2 12.4 2.6 2.6 5-5.6"/></svg>';
+      const pill=o=>{ const cls=o.status==='Completed'?'green':(o.status==='Pending'||o.status==='Pre-order')?'amber':o.status==='Refunded'?'violet':'red'; return `<span class="badge ${cls}">${o.status==='Completed'?chkSvg:''}${o.status}</span>`; };
+      const timeStr=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+      function filtered(){ return S.orders.filter(o=>(!applied.q||('#'+o.id+' '+o.name).toLowerCase().includes(applied.q))&&(!applied.st||o.status===applied.st)&&(!applied.pr||o.name===applied.pr)); }
       function draw(){
-        const q=document.getElementById('ord-search').value.toLowerCase(), st=document.getElementById('ord-status').value, pr=sel.value;
-        const list=S.orders.filter(o=>(!q||('#'+o.id+' '+o.name).toLowerCase().includes(q))&&(!st||o.status===st)&&(!pr||o.name===pr));
-        document.getElementById('ord-rows').innerHTML = list.map(o=>`<tr><td><a href="order.html?id=${o.id}">#${o.id}</a></td><td>${o.name}<br><span class="muted small">${o.catNameRaw || catName(o.cat)}</span></td><td>${o.qty}</td><td>${fmt(o.unit)}</td><td>${fmt(o.total)}</td><td><span class="badge ${o.status==='Completed'?'green':(o.status==='Pending'||o.status==='Pre-order')?'amber':o.status==='Refunded'?'blue':'red'}">${o.status}</span></td><td>${todayStr(new Date(o.date))}</td><td><a href="order.html?id=${o.id}">View</a> · <a href="#" data-dl="${o.id}">Download</a></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No orders found.</td></tr>';
-        document.getElementById('ord-page').textContent = 'Page 1 of '+Math.max(1,Math.ceil(list.length/25))+' · '+list.length+' record(s)';
+        const list=filtered();
+        const pages=Math.max(1,Math.ceil(list.length/PER));
+        if(page>pages) page=pages;
+        const rows=list.slice((page-1)*PER, page*PER);
+        document.getElementById('ord-rows').innerHTML = rows.map(o=>{ const d=new Date(o.date); return `<tr><td><a class="ord-id" href="order.html?id=${o.id}">#${o.id}</a></td><td><div class="ord-pname">${o.name}</div><div class="ord-pcat">${o.catNameRaw || catName(o.cat)}</div></td><td style="text-align:center">${o.qty}</td><td>${fmt(o.unit)}</td><td class="ord-total">${fmt(o.total)}</td><td>${pill(o)}</td><td><div class="ord-date">${todayStr(d)}<br>${timeStr(d)}</div></td><td style="text-align:right;white-space:nowrap"><a class="ord-act" href="order.html?id=${o.id}" title="View">${eyeSvg}</a><a class="ord-act" href="#" data-dl="${o.id}" title="Download">${dlSvg}</a></td></tr>`; }).join('');
+        const empty=list.length===0;
+        document.getElementById('ord-empty').style.display=empty?'block':'none';
+        document.querySelector('.ord-table-wrap').style.display=empty?'none':'';
+        document.getElementById('ord-pager').style.display=empty?'none':'flex';
+        document.getElementById('ord-page-info').textContent='Page '+page+' of '+pages+' · '+list.length+' record(s)';
+        const nums=new Set([1,pages,page-1,page,page+1]); const arr=[...nums].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b);
+        let btns=''; let prev=0;
+        if(page>1) btns+='<button class="pg-btn pg-nav" data-pg="'+(page-1)+'">Previous page</button>';
+        arr.forEach(n=>{ if(prev&&n-prev>1) btns+='<span class="pg-dots">…</span>'; btns+=`<button class="pg-btn ${n===page?'active':''}" data-pg="${n}">${n}</button>`; prev=n; });
+        if(page<pages) btns+='<button class="pg-btn pg-nav" data-pg="'+(page+1)+'">Next page</button>';
+        document.getElementById('ord-pager-btns').innerHTML=btns;
+        document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ page=+b.dataset.pg; draw(); });
         document.querySelectorAll('[data-dl]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const o=S.orders.find(x=>String(x.id)===String(a.dataset.dl)); if(o) download('order-'+o.id+'.txt', o.items.join('\n')); });
       }
-      ['ord-search','ord-status','ord-product'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
-      document.getElementById('ord-filter').onclick=draw;
-      document.getElementById('ord-reset').onclick=()=>{ document.getElementById('ord-search').value=''; document.getElementById('ord-status').value=''; sel.value=''; draw(); };
+      const apply=()=>{ applied={ q:document.getElementById('ord-search').value.toLowerCase().trim(), st:document.getElementById('ord-status').value, pr:sel.value }; page=1; draw(); };
+      document.getElementById('ord-filter').onclick=apply;
+      document.getElementById('ord-search').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); apply(); } });
+      document.getElementById('ord-reset').onclick=()=>{ document.getElementById('ord-search').value=''; document.getElementById('ord-status').value=''; sel.value=''; applied={q:'',st:'',pr:''}; page=1; draw(); };
       draw();
       hideLoading();
     })();
@@ -825,16 +847,25 @@ if(PAGE==='order'){
   if(requireAuth()){
     (async()=>{
       showLoading();
-      await Promise.all([loadSettings(), loadCatalogue()]);
+      await Promise.all([loadSettings(), loadCatalogue(), loadUserData()]);
       renderChrome('orders.html');
       const id = new URLSearchParams(location.search).get('id');
       const row = id ? await sbOne('orders', 'id=eq.' + enc(id) + '&email=eq.' + enc(S.user.email) + '&select=*') : null;
       const o = row ? mapOrder(row) : null;
       if(o){
-        document.getElementById('ord-title').innerHTML=`ORDER #${o.id} <button class="btn light" style="padding:.2rem .6rem" id="ord-copyid">Copy</button>`;
+        const d=new Date(o.date);
+        const timeStr=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+        document.title='Order #'+o.id+' · '+SITE_NAME;
+        document.getElementById('ord-oid').textContent='ORDER #'+o.id;
         document.getElementById('ord-copyid').onclick=()=>copyText(String(o.id),'Order ID copied');
-        document.getElementById('ord-meta').innerHTML=`<h3 style="margin:0">${o.name}</h3><div class="muted">${todayStr(new Date(o.date))} • ${o.catNameRaw || catName(o.cat)}</div><div style="margin-top:.4rem"><span class="badge green">${o.status}</span></div>`;
-        document.getElementById('ord-stats').innerHTML=[['Quantity',o.qty],['Unit price',fmt(o.unit)],['Delivered',o.items.length],['Total paid',fmt(o.total)]].map(x=>`<div class="stat-card"><div class="num">${x[1]}</div><div class="lbl">${x[0]}</div></div>`).join('');
+        document.getElementById('ord-pname').textContent=o.name;
+        document.getElementById('ord-metaline').textContent=todayStr(d)+', '+timeStr+' • '+(o.catNameRaw || catName(o.cat));
+        const pillCls=o.status==='Completed'?'green':(o.status==='Pending'||o.status==='Pre-order')?'amber':o.status==='Refunded'?'violet':'red';
+        document.getElementById('ord-status-pill').innerHTML=`<span class="badge ${pillCls}">${o.status}</span>`;
+        document.getElementById('ord-qty').textContent=o.qty;
+        document.getElementById('ord-unit').textContent=fmt(o.unit);
+        document.getElementById('ord-delivered').textContent=o.items.length;
+        document.getElementById('ord-total').textContent=fmt(o.total);
         document.getElementById('ord-items').value=o.items.join('\n');
         document.getElementById('ord-count').textContent=o.items.length;
         document.getElementById('ord-copyall').onclick=()=>copyText(o.items.join('\n'),'All items copied');
@@ -845,8 +876,11 @@ if(PAGE==='order'){
           document.getElementById('ord-readcode').onclick=()=>location.href='icloud.html';
         }
       } else {
-        document.getElementById('ord-title').textContent = 'ORDER NOT FOUND';
-        document.getElementById('ord-meta').innerHTML = '<p class="muted">This order does not exist or does not belong to your account.</p>';
+        document.getElementById('ord-oid').textContent='ORDER NOT FOUND';
+        document.getElementById('ord-pname').textContent='Order not found';
+        document.getElementById('ord-metaline').textContent='This order does not exist or does not belong to your account.';
+        document.getElementById('ord-stats').style.display='none';
+        document.getElementById('ord-body').style.display='none';
       }
       hideLoading();
     })();
