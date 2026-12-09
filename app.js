@@ -1068,11 +1068,45 @@ if(PAGE==='gmail-codes'){
            the selected mode is tried first, and if it cannot read the
            mail the other mode is tried silently in the background. The
            result never reveals which mode worked. */
+        /* Owner's result design: the code alone on top, the sender right
+           below it, a Copy Code button under that, and the full message
+           details hidden behind a "View details" toggle (shown only when
+           the reader wants them). */
         const showResult=(d)=>{
+          const fmtWhen=(s)=>{ if(!s) return ''; const dt=new Date(s); return isNaN(dt)? String(s) : dt.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:true}); };
+          const detRows=(x)=>{
+            const rows=[];
+            if(x.subject) rows.push(`<div style="margin-bottom:6px"><b>Subject:</b> ${escX(x.subject)}</div>`);
+            if(x.receivedAt) rows.push(`<div style="margin-bottom:6px"><b>Date:</b> ${escX(fmtWhen(x.receivedAt))}</div>`);
+            if(x.details) rows.push(`<div style="white-space:pre-wrap;overflow-wrap:anywhere">${escX(x.details)}</div>`);
+            return rows.join('');
+          };
+          const detBtn='<button type="button" id="inbox-det-btn" style="background:#fff;color:#2563eb;border:1.5px solid #2563eb;padding:9px 18px;border-radius:8px;font-weight:700;cursor:pointer">View details</button>';
+          const wire=(x)=>{
+            const cb=document.getElementById('inbox-copy');
+            if(cb) cb.onclick=()=>{ copyText(x.code,'Code copied'); cb.textContent='✓ Copied'; setTimeout(()=>{ cb.textContent='Copy Code'; },1500); };
+            const db=document.getElementById('inbox-det-btn');
+            if(db) db.onclick=()=>{ const p=document.getElementById('inbox-det'); const open=p.style.display!=='none'; p.style.display=open?'none':'block'; db.textContent=open?'View details':'Hide details'; };
+          };
           if(d && d.ok && d.code){
-            out.innerHTML=`<div class="alert green">Latest code for this account: <b style="font-size:1.25rem">${escX(d.code)}</b>${d.from?` — from ${escX(d.from)}`:''}${d.subject?`<br><span style="font-weight:500">${escX(d.subject)}</span>`:''}</div>`;
+            const rows=detRows(d);
+            out.innerHTML=`<div class="alert green" style="text-align:left">
+              <div style="font-size:2rem;font-weight:800;letter-spacing:2px;line-height:1.15">${escX(d.code)}</div>
+              ${d.from?`<div style="margin-top:6px;font-weight:600;overflow-wrap:anywhere">From: ${escX(d.from)}</div>`:''}
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" id="inbox-copy" style="background:#2563eb;color:#fff;border:none;padding:10px 22px;border-radius:8px;font-weight:700;cursor:pointer">Copy Code</button>
+                ${rows?detBtn:''}
+              </div>
+              ${rows?`<div id="inbox-det" style="display:none;margin-top:12px;font-weight:500">${rows}</div>`:''}
+            </div>`;
+            wire(d);
           } else if(d && d.ok){
-            out.innerHTML=`<div class="alert amber">${escX(d.message || 'No verification code found in the newest messages.')}</div>`;
+            const rows=detRows(d);
+            out.innerHTML=`<div class="alert amber" style="text-align:left">${escX(d.message || 'No verification code found in the newest messages.')}
+              ${d.from?`<div style="margin-top:6px;font-weight:600;overflow-wrap:anywhere">Latest message from: ${escX(d.from)}</div>`:''}
+              ${rows?`<div style="margin-top:10px">${detBtn}</div><div id="inbox-det" style="display:none;margin-top:10px;font-weight:500">${rows}</div>`:''}
+            </div>`;
+            wire(d);
           } else if(d && d.reason==='format'){
             out.innerHTML='<div class="alert amber">This account line format is not supported by this tool yet — please paste the full line exactly as delivered in your order.</div>';
           } else {
